@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 
 type Orb = { hue: number; x: number; y: number; r: number; sx: number; sy: number; phase: number };
 
-const HUES = [345, 25, 48, 150, 195, 255, 300];
+// Indigo & teal theme: cyans, blues, indigos and a touch of violet.
+const HUES = [188, 215, 238, 252, 270, 196, 285];
 
 /**
  * Floating rainbow light on black. Rendered to a small canvas and scaled up by CSS,
@@ -62,7 +63,7 @@ export function Aurora({ intensity = 1 }: { intensity?: number }) {
       pointer.x += (pointer.tx - pointer.x) * 0.04;
       pointer.y += (pointer.ty - pointer.y) * 0.04;
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#050507";
+      ctx.fillStyle = "#0a0a23";
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter";
       const drift = (scrollY / Math.max(1, window.innerHeight)) * 0.08;
@@ -75,8 +76,8 @@ export function Aurora({ intensity = 1 }: { intensity?: number }) {
         const r = (o.r + Math.sin(t * 0.0003 + o.phase) * 0.04) * Math.max(w, h);
         const hue = (o.hue + shift) % 360;
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, `hsla(${hue}, 95%, 60%, ${0.5 * intensity})`);
-        g.addColorStop(0.4, `hsla(${hue}, 95%, 52%, ${0.13 * intensity})`);
+        g.addColorStop(0, `hsla(${hue}, 90%, 58%, ${0.5 * intensity})`);
+        g.addColorStop(0.4, `hsla(${hue}, 90%, 50%, ${0.13 * intensity})`);
         g.addColorStop(1, "hsla(0, 0%, 0%, 0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);

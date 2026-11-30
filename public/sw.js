@@ -1,6 +1,6 @@
 /* Learning Impact app: a small service worker. Pages always come from the network (they are personal and change),
    with a friendly offline page when there is no connection. Built files and pictures are kept for speed. */
-const VERSION = "li-app-v1";
+const VERSION = "li-app-v2";
 const OFFLINE = "/offline.html";
 const PRECACHE = [OFFLINE, "/icons/icon-192.png", "/icons/icon-512.png", "/logo-white.svg"];
 
