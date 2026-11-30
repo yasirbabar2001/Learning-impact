@@ -124,6 +124,14 @@ test("the home page opens with three paths and a Hire a Trainer button in the he
   await page.goto("/");
   await page.locator(".nav__hire").click();
   await expect(page).toHaveURL(/\/trainers$/);
+  // Home is the first link in the header, right before Certifications.
+  const links = page.locator(".nav__links .nav__link");
+  await expect(links.nth(0)).toHaveText("Home");
+  await expect(links.nth(1)).toHaveText("Certifications");
+  await links.nth(0).click();
+  await expect(page).toHaveURL(/\/$/);
+  // The inspiration band with the team photo.
+  await expect(page.locator(".inspire img")).toBeVisible();
 });
 
 test("Explore skills quests opens the skills catalogue without the regulatory quests", async ({ page }) => {

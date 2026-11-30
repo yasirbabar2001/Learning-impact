@@ -200,7 +200,8 @@ export async function verifyEmail(_: AuthState, fd: FormData): Promise<AuthState
     "Welcome to Learning Impact",
     `<p>Assalam-o-Alaikum ${esc(user.name.split(" ")[0])},</p><p>Your learner account is ready. Pick a certification quest, earn XP and badges, and finish with a verified certificate.</p>${button(`${SITE_URL}/learn`, "Open my dashboard")}`,
   );
-  redirect(homeFor(user, String(fd.get("next") ?? "") || undefined));
+  // New learners land on the home page with a welcome note, unless they signed up on the way to a course or checkout.
+  redirect(safeNext(String(fd.get("next") ?? "") || undefined, "/?welcome=1"));
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state

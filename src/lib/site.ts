@@ -8,6 +8,7 @@ export const LIVE_CHAT_WHATSAPP = "923007955559";
 export const TAGLINE = ["Learn Today.", "Lead Tomorrow.", "Transform Forever."] as const;
 
 export const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/certifications", label: "Certifications" },
   { href: "/programs", label: "Programs" },
   { href: "/industries", label: "Industries" },

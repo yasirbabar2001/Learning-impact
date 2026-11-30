@@ -203,7 +203,10 @@ async function signUpIndividual(page: Page, name: string, email: string, from = 
   await expect(page).toHaveURL(/\/verify-email/);
   await typeCode(page, await codeFor(email));
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL(/\/learn/);
+  // New learners land on the home page with a welcome note, then use their dashboard.
+  await expect(page).toHaveURL(/\/\?welcome=1$/);
+  await expect(page.locator(".welcome-strip")).toContainText("Welcome to Learning Impact");
+  await page.goto("/learn");
 }
 
 test("a learner's invite link brings a friend and pays both of them XP", async ({ page, browser }) => {
@@ -256,7 +259,10 @@ async function individual(page: Page, name: string, email: string) {
   await expect(page).toHaveURL(/\/verify-email/);
   await typeCode(page, await codeFor(email));
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL(/\/learn/);
+  // New learners land on the home page with a welcome note, then use their dashboard.
+  await expect(page).toHaveURL(/\/\?welcome=1$/);
+  await expect(page.locator(".welcome-strip")).toContainText("Welcome to Learning Impact");
+  await page.goto("/learn");
 }
 
 test("one login: the owner logs in as an individual and switches to admin", async ({ page, browser }) => {

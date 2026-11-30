@@ -931,10 +931,10 @@ p {
 /* ---------- Sections ---------- */
 
 .section {
-  padding-block: clamp(80px, 12vw, 150px);
+  padding-block: clamp(44px, 6vw, 84px);
 }
 .section--tight {
-  padding-block: 20px clamp(60px, 8vw, 110px);
+  padding-block: 16px clamp(40px, 5vw, 72px);
 }
 .section__head {
   display: flex;
@@ -4911,4 +4911,41 @@ html :is(.glass, .btn--ghost, .path, .feature-card, .step, .format-card, .initia
 @media (max-width: 520px) {
   .appperks { grid-template-columns: 1fr; }
   .menu__app { margin-left: 0; }
+}
+
+/* Shown on the home page right after sign-up. */
+.welcome-strip { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 14px 16px 14px 20px; border-radius: 20px; border: 1px solid rgba(46, 229, 157, 0.45); background: rgba(46, 229, 157, 0.08); }
+.welcome-strip > span { font-size: 28px; }
+.welcome-strip p { margin: 0; flex: 1; line-height: 1.45; }
+.welcome-strip__btn { flex: none; }
+@media (max-width: 700px) {
+  .welcome-strip { flex-wrap: wrap; }
+  .welcome-strip__btn { width: 100%; justify-content: center; }
+}
+
+/* Home: inspiration band with the team photo. */
+.inspire { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.inspire__photo { position: relative; border-radius: 28px; overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.inspire__photo img { display: block; width: 100%; height: auto; }
+.inspire__badge { position: absolute; left: 16px; bottom: 16px; padding: 10px 16px; border-radius: 999px; background: rgba(5, 5, 7, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); font-weight: 700; font-size: 14.5px; }
+.inspire__text .h2 { margin: 10px 0 14px; }
+.inspire__list { list-style: none; padding: 0; margin: 18px 0 24px; display: grid; gap: 8px; font-weight: 600; }
+.inspire__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 960px) {
+  .inspire { grid-template-columns: 1fr; }
+}
+/* Back-to-back sections share one gap instead of two. */
+.section + .section { padding-top: clamp(16px, 3vw, 36px); }
+/* Laptop widths: keep Home + the four links + the action buttons on one line. */
+@media (min-width: 961px) and (max-width: 1380px) {
+  .nav__inner { gap: 10px; padding-left: 16px; }
+  .nav__link { padding: 9px 10px; font-size: 14.5px; }
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  .nav__link { padding: 8px 7px; font-size: 14px; }
+  .nav__hire { margin-left: 4px; }
+}
+@media (min-width: 961px) and (max-width: 1023px) {
+  /* Industries stays in the footer and the phone menu. */
+  .nav__links a[href="/industries"] { display: none; }
 }

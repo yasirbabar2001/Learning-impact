@@ -12,6 +12,7 @@ import { Swoosh } from "@/components/Swoosh";
 import { SplitWords } from "@/components/Text";
 import { getPublishedPrograms, getSettings } from "@/lib/data";
 import { INDUSTRIES } from "@/lib/industries";
+import { currentUser } from "@/lib/portal/auth";
 
 const TOPICS = [
   "Leadership",
@@ -55,11 +56,25 @@ const FAQ = [
   { q: "How is pricing decided?", a: "Pricing depends on the program, duration, number of participants and format. Send a request and we will share a clear proposal with no obligation." },
 ];
 
-export default async function Home() {
-  const [settings, programs] = await Promise.all([getSettings(), getPublishedPrograms()]);
+export default async function Home({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+  const [settings, programs, { welcome }, user] = await Promise.all([getSettings(), getPublishedPrograms(), searchParams, currentUser()]);
 
   return (
     <>
+      {welcome && user && (
+        <div className="container">
+          <div className="welcome-strip" role="status">
+            <span aria-hidden="true">🎉</span>
+            <p>
+              <b>Welcome to Learning Impact, {user.name.split(" ")[0]}!</b> Your account is ready. Start a free course below or open your dashboard any time.
+            </p>
+            <Link href="/learn" className="btn btn--primary welcome-strip__btn">
+              <span className="btn__label">My dashboard</span>
+              <span className="btn__arrow">→</span>
+            </Link>
+          </div>
+        </div>
+      )}
       <section className="hero hero--paths container">
         <p className="eyebrow">
           <span className="eyebrow__dot" />
@@ -97,6 +112,41 @@ export default async function Home() {
             ))}
           </div>
         ))}
+      </section>
+
+      <section className="section container inspire" aria-labelledby="inspire-title">
+        <Reveal className="inspire__photo">
+          <Image
+            src="/images/professionals.webp"
+            alt="Three smiling professionals in business suits standing together in a modern office"
+            width={1600}
+            height={900}
+            sizes="(max-width: 960px) 100vw, 58vw"
+          />
+          <span className="inspire__badge">🎓 Certified. Confident. Career-ready.</span>
+        </Reveal>
+        <Reveal delay={0.1} className="inspire__text">
+          <p className="eyebrow">
+            <span className="eyebrow__dot" /> Be the professional you want to be
+          </p>
+          <h2 className="h2" id="inspire-title">
+            Look the part. <span className="rainbow-text">Lead the room.</span>
+          </h2>
+          <p className="muted">
+            The people who grow fastest never stop learning. Build the skills, confidence and certificates that get you noticed, one short quest at a time.
+          </p>
+          <ul className="inspire__list">
+            <li>✓ Practical skills you can use at work tomorrow</li>
+            <li>✓ Certificates employers can verify online</li>
+            <li>✓ Learn on your phone, in minutes a day</li>
+          </ul>
+          <div className="inspire__ctas">
+            <Magnetic href="/certifications?view=free#quests">Start a free course</Magnetic>
+            <Magnetic href="/certifications" variant="ghost">
+              Explore certifications
+            </Magnetic>
+          </div>
+        </Reveal>
       </section>
 
       <HomeQuests />
