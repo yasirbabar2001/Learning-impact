@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { getCourse } from "@/lib/courses/catalog";
+import { certKind } from "@/lib/certificates/kinds";
 import { requireUser } from "@/lib/portal/auth";
+import { syncCertificates } from "@/lib/portal/learning";
 import { certificatesOf } from "@/lib/portal/exam";
 import { SITE_URL } from "@/lib/site";
 
@@ -10,6 +12,8 @@ export const metadata: Metadata = { title: "My certificates" };
 
 export default async function CertificatesPage() {
   const user = await requireUser("/learn/certificates");
+  // Certificates of Completion are issued as soon as the stages are passed; this also catches up anyone who finished earlier.
+  syncCertificates(user);
   const certs = certificatesOf(user.id);
   return (
     <div className="container dash">
@@ -22,7 +26,7 @@ export default async function CertificatesPage() {
       {certs.length === 0 ? (
         <div className="empty glass">
           <h3>No certificates yet</h3>
-          <p className="muted">Clear every stage of a quest and pass the final exam to earn your first certificate.</p>
+          <p className="muted">Pass every stage test of a course to receive your Certificate of Completion straight away. Pass the final exam as well for the verified certificate.</p>
           <Link href="/learn" className="btn btn--primary">
             <span className="btn__label">Back to my quests</span>
             <span className="btn__arrow">→</span>
@@ -34,16 +38,17 @@ export default async function CertificatesPage() {
             const course = getCourse(c.course_slug);
             const issued = new Date(c.issued_at);
             const verifyUrl = `${SITE_URL}/verify/${c.code}`;
-            const linkedin = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(`${course?.title ?? ""}${c.kind === "completion" ? " (Basic, Certificate of Completion)" : ""}`)}&organizationName=${encodeURIComponent("Learning Impact")}&issueYear=${issued.getFullYear()}&issueMonth=${issued.getMonth() + 1}&certUrl=${encodeURIComponent(verifyUrl)}&certId=${encodeURIComponent(c.code)}`;
+            const k = certKind(c.kind);
+            const linkedin = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(`${course?.title ?? ""}${k.linkedin}`)}&organizationName=${encodeURIComponent("Learning Impact")}&issueYear=${issued.getFullYear()}&issueMonth=${issued.getMonth() + 1}&certUrl=${encodeURIComponent(verifyUrl)}&certId=${encodeURIComponent(c.code)}`;
             return (
               <Reveal key={c.id} delay={i * 0.08}>
                 <article className="trophy glass spot" style={{ ["--c" as string]: course?.quest.color ?? "#ffd23f" }}>
-                  <span className="trophy__icon">{c.kind === "completion" ? "🎓" : "🏆"}</span>
+                  <span className="trophy__icon">{k.icon}</span>
                   <div>
                     <h2>{course?.title}</h2>
-                    {c.kind === "completion" && <p className="tag free-tag">Certificate of Completion · Basic level</p>}
+                    <p className={`tag ${c.kind === "verified" ? "" : "free-tag"}`}>{k.label}</p>
                     <p className="muted">
-                      {issued.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · score {c.percent}% · code <strong>{c.code}</strong>
+                      {issued.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · {k.scoreLabel.toLowerCase()} {c.percent}% · code <strong>{c.code}</strong>
                     </p>
                     <div className="lesson__actions">
                       <a href={`/api/certificates/${c.code}`} target="_blank" rel="noopener" className="btn btn--primary btn--sm">

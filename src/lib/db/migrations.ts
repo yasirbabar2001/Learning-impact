@@ -269,4 +269,25 @@ export const MIGRATIONS: string[] = [
   /* 11: free certificates of completion (Basic level of Free & Premium courses) beside verified certificates */ `
   ALTER TABLE certificates ADD COLUMN kind TEXT NOT NULL DEFAULT 'verified';
   `,
+  /* 12: one certificate of each kind per learner and course (Basic completion, all-stages completion, verified).
+        The original table allowed one certificate per course in total, which blocked the second one. Codes are kept. */ `
+  CREATE TABLE certificates_new (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    user_id TEXT NOT NULL REFERENCES users(id),
+    course_slug TEXT NOT NULL,
+    attempt_id TEXT REFERENCES exam_attempts(id),
+    holder_name TEXT NOT NULL,
+    percent INTEGER NOT NULL,
+    issued_at TEXT NOT NULL,
+    revoked_at TEXT,
+    kind TEXT NOT NULL DEFAULT 'verified',
+    UNIQUE (user_id, course_slug, kind)
+  );
+  INSERT INTO certificates_new (id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at, revoked_at, kind)
+    SELECT id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at, revoked_at, kind FROM certificates;
+  DROP TABLE certificates;
+  ALTER TABLE certificates_new RENAME TO certificates;
+  CREATE INDEX certificates_user ON certificates(user_id);
+  `,
 ];

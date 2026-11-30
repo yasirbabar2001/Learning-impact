@@ -25,7 +25,9 @@ export type CertificateData = {
   percent: number;
   issuedAt: string;
   /** "completion": the free Certificate of Completion for the Basic level of a Free & Premium course. */
-  kind?: "verified" | "completion";
+  kind?: "verified" | "completion" | "course";
+  /** Number of stages in the course (for the all-stages Certificate of Completion). */
+  stages?: number;
 };
 
 function centered(page: PDFPage, text: string, f: PDFFont, size: number, y: number, color: RGB, spacing = 0) {
@@ -82,17 +84,33 @@ export async function certificatePdf(d: CertificateData): Promise<Uint8Array> {
   centered(page, "(SMC-PRIVATE) LIMITED", semi, 6.5, 498, NAVY, 1.4);
 
   const completion = d.kind === "completion";
-  centered(page, completion ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF ACHIEVEMENT", semi, 11, 455, GOLD, 3.2);
+  const allStages = d.kind === "course";
+  centered(page, completion || allStages ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF ACHIEVEMENT", semi, 11, 455, GOLD, 3.2);
   centered(page, "This certifies that", body, 12, 420, GREY);
   const nameSize = fit(bold, d.holder, 40, W - 160);
   centered(page, d.holder, bold, nameSize, 368, NAVY);
   page.drawLine({ start: { x: W / 2 - 170, y: 356 }, end: { x: W / 2 + 170, y: 356 }, thickness: 1, color: accent, opacity: 0.7 });
-  centered(page, completion ? "has successfully completed the Basic level of the course" : "has successfully completed the professional certification", body, 12, 328, GREY);
+  centered(
+    page,
+    completion
+      ? "has successfully completed the Basic level of the course"
+      : allStages
+        ? `has successfully completed all ${d.stages ?? ""} stages of the course`.replace("all  stages", "all stages")
+        : "has successfully completed the professional certification",
+    body,
+    12,
+    328,
+    GREY,
+  );
   const courseSize = fit(light, d.course, 30, W - 160);
   centered(page, d.course, light, courseSize, 288, INK);
   centered(
     page,
-    completion ? `Basic stage tests average ${d.percent}%  ·  Learning Impact free course` : `Final exam score ${d.percent}%  ·  Quest badge: ${d.badge}`,
+    completion
+      ? `Basic stage tests average ${d.percent}%  ·  Learning Impact free course`
+      : allStages
+        ? `Stage tests average ${d.percent}%  ·  Quest badge: ${d.badge}`
+        : `Final exam score ${d.percent}%  ·  Quest badge: ${d.badge}`,
     semi,
     11,
     256,

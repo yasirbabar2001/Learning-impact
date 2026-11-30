@@ -1,6 +1,6 @@
 import "server-only";
 import { all, now, one, run, tx } from "../db";
-import { catalogEntry } from "../courses/catalog";
+import { catalogEntry, getCourse } from "../courses/catalog";
 import type { Course, Session } from "../courses/schema";
 import { hasAdminAccess, isTeamMember, newId, type User } from "./auth";
 import { freeStagesOf, issueCompletionIfDone } from "./completion";
@@ -119,6 +119,20 @@ export function stagesFor(course: Course, userId: string, mode: AccessMode) {
 const boughtStages = (userId: string, slug: string) =>
   new Set(all<{ session_id: string }>("SELECT session_id FROM stage_unlocks WHERE user_id = ? AND course_slug = ?", userId, slug).map((r) => r.session_id));
 
+/**
+ * Issues any Certificate of Completion a learner has already earned but not yet received (for example stages passed
+ * before this rule existed). Runs when the learner opens the dashboard, a quest map or the certificates page.
+ * Admin previews are skipped.
+ */
+export function syncCertificates(user: User) {
+  const slugs = all<{ course_slug: string }>("SELECT DISTINCT course_slug FROM session_progress WHERE user_id = ? AND quiz_passed_at IS NOT NULL", user.id);
+  for (const { course_slug } of slugs) {
+    const course = getCourse(course_slug);
+    const access = course ? accessFor(user, course_slug) : null;
+    if (course && access && access.mode !== "preview") issueCompletionIfDone(user.id, course);
+  }
+}
+
 /** Courses a learner has started for free (progress recorded, not enrolled). */
 export function trialsOf(userId: string): string[] {
   return all<{ course_slug: string }>(
@@ -200,8 +214,9 @@ export function gradeQuiz(userId: string, course: Course, session: Session, resp
       session.id,
     );
     let xp = 0;
-    // Free & Premium courses: passing the last Basic stage test earns the free Certificate of Completion.
-    const completion = passed ? issueCompletionIfDone(userId, course) : null;
+    // Passing the last Basic stage (Free & Premium) or the last stage of any course issues a Certificate of Completion
+    // straight away, with no approval. Admin previews (no rewards) never earn certificates.
+    const completion = passed && rewards ? issueCompletionIfDone(userId, course) : null;
     if (!rewards) return { score, total: session.quiz.length, passed, xp, completion };
     if (passed) xp += awardXp(userId, `quiz-pass:${course.slug}:${session.id}`, `Passed test: ${session.stage}`, XP.quizPass);
     if (score === session.quiz.length) {

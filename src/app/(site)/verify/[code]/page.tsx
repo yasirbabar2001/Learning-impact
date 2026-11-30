@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { certKind } from "@/lib/certificates/kinds";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { getCourse } from "@/lib/courses/catalog";
@@ -30,10 +31,10 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
         <span className="verify__icon">{valid ? "✓" : "✕"}</span>
         {valid && cert ? (
           <>
-            <p className="eyebrow">{cert.kind === "completion" ? "Verified certificate of completion" : "Verified certificate"}</p>
+            <p className="eyebrow">{cert.kind === "verified" ? "Verified certificate" : "Verified certificate of completion"}</p>
             <h1 className="h3">{cert.holder_name}</h1>
             <p className="muted">
-              {cert.kind === "completion" ? "has completed the Basic level of the Learning Impact course" : "has earned the Learning Impact professional certification"}
+              {certKind(cert.kind).verifyLine}
             </p>
             <p className="verify__course" style={{ color: course?.quest.color }}>
               {course?.title ?? cert.course_slug}
@@ -44,7 +45,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
                 <dd>{new Date(cert.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd>
               </div>
               <div>
-                <dt>{cert.kind === "completion" ? "Basic stage tests" : "Final exam score"}</dt>
+                <dt>{certKind(cert.kind).scoreLabel}</dt>
                 <dd>{cert.percent}%</dd>
               </div>
               <div>

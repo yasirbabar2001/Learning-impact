@@ -10,9 +10,9 @@ import { formatMoney } from "@/lib/money";
 import { priceIn, viewerCurrency } from "@/lib/portal/currency";
 import { requireUser } from "@/lib/portal/auth";
 import { unlockOffer } from "@/lib/portal/commerce";
-import { attemptsAllowed, attemptsOf, certificateFor, completionFor } from "@/lib/portal/exam";
+import { attemptsAllowed, attemptsOf, certificateFor, completionFor, courseCompletionFor } from "@/lib/portal/exam";
 import { freeStagesOf, isFreePremium } from "@/lib/portal/completion";
-import { accessFor, courseProgress, progressMap, QUIZ_PASS, stagesFor } from "@/lib/portal/learning";
+import { accessFor, courseProgress, progressMap, QUIZ_PASS, stagesFor, syncCertificates } from "@/lib/portal/learning";
 
 export default async function QuestPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -22,6 +22,7 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
   const access = accessFor(user, slug);
   if (!access) redirect(`/certifications/${slug}`);
   const { mode, enrollment } = access;
+  if (mode !== "preview") syncCertificates(user);
   const p = courseProgress(course, progressMap(user.id, slug));
   const shown = stagesFor(course, user.id, mode);
   const currency = await viewerCurrency(user);
@@ -35,6 +36,7 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
   const freeDone = mode === "trial" && p.stages[freeCount - 1]?.status === "passed";
   const completion = fp ? completionFor(user.id, slug) : null;
   const cert = certificateFor(user.id, slug);
+  const allStagesCert = mode === "preview" ? null : courseCompletionFor(user.id, slug);
   const attempts = attemptsOf(user.id, slug).filter((a) => a.submitted_at);
   const best = attempts.reduce((m, a) => Math.max(m, a.percent ?? 0), 0);
 
@@ -181,6 +183,31 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
                   <span className="btn__arrow">→</span>
                 </Link>
               ) : null}
+            </div>
+          </div>
+        </section>
+      )}
+      {allStagesCert && (
+        <section className="container">
+          <div className="done-banner glass" role="status">
+            <span className="done-banner__icon" aria-hidden="true">
+              🎓
+            </span>
+            <div>
+              <strong>You passed every stage! Your Certificate of Completion is ready.</strong>
+              <p className="muted">
+                Issued automatically, no approval needed. Stage tests average {allStagesCert.percent}% · code {allStagesCert.code}.
+                {!cert && mode === "full" && p.examUnlocked ? " Pass the final exam as well to earn the verified certificate." : ""}
+              </p>
+            </div>
+            <div className="done-banner__ctas">
+              <a href={`/api/certificates/${allStagesCert.code}`} target="_blank" rel="noreferrer" className="btn btn--primary">
+                <span className="btn__label">Download certificate</span>
+                <span className="btn__arrow">↓</span>
+              </a>
+              <Link href="/learn/certificates" className="btn btn--ghost">
+                <span className="btn__label">My certificates</span>
+              </Link>
             </div>
           </div>
         </section>

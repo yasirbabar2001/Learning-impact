@@ -4146,3 +4146,26 @@
 .fvp__col--premium { background: rgba(30,58,138,0.120); }
 .fvp__col--premium .fvp__yes { background: rgba(30,58,138,0.220); color: rgb(30,57,138); }
 .stage-tag--premium { background: rgba(30,58,138,0.180); color: rgb(30,57,138); }
+
+/* Quest map: shown once every stage is passed. */
+.done-banner { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 20px 22px; margin-bottom: 18px; border-radius: 22px; border: 1px solid rgba(13, 148, 136, 0.4); background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(30, 58, 138, 0.05)); }
+.done-banner__icon { font-size: 38px; }
+.done-banner > div:nth-child(2) { flex: 1; min-width: 240px; }
+.done-banner p { margin: 4px 0 0; }
+.done-banner__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Admin › Learner progress */
+.progress-note { margin: -6px 0 16px; font-size: 14px; }
+.progress-sub { display: block; font-size: 12.5px; }
+.progress-course { display: block; font-weight: 700; border-left: 4px solid var(--c, #1e3a8a); padding-left: 8px; }
+.progress-access { margin-top: 6px; display: inline-block; font-size: 11.5px; }
+.progress-count { display: block; font-weight: 700; font-size: 13.5px; }
+.progress-bar { display: block; width: 140px; height: 6px; margin: 6px 0; border-radius: 99px; background: rgba(11, 27, 63, 0.1); overflow: hidden; }
+.progress-bar i { display: block; height: 100%; background: linear-gradient(90deg, #0d9488, #1e3a8a); }
+.progress-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.progress-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: rgba(11, 27, 63, 0.08); color: rgba(11, 27, 63, 0.55); }
+.progress-dot.is-lesson { background: #fef3c7; color: #92400e; }
+.progress-dot.is-passed { background: #0d9488; color: #fff; }
+.progress-certs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.progress-certs li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.progress-table td { vertical-align: top; }

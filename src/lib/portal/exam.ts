@@ -34,7 +34,7 @@ export type Certificate = {
   issued_at: string;
   revoked_at: string | null;
   /** "verified": passed the final exam. "completion": finished the free Basic level of a Free & Premium course. */
-  kind: "verified" | "completion";
+  kind: "verified" | "completion" | "course";
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -58,6 +58,10 @@ export const certificateFor = (userId: string, slug: string) =>
 /** The free Certificate of Completion for the Basic level of a Free & Premium course, if earned. */
 export const completionFor = (userId: string, slug: string) =>
   one<Certificate>("SELECT * FROM certificates WHERE user_id = ? AND course_slug = ? AND kind = 'completion' AND revoked_at IS NULL", userId, slug) ?? null;
+
+/** The Certificate of Completion for passing every stage of a course, if earned. */
+export const courseCompletionFor = (userId: string, slug: string) =>
+  one<Certificate>("SELECT * FROM certificates WHERE user_id = ? AND course_slug = ? AND kind = 'course' AND revoked_at IS NULL", userId, slug) ?? null;
 
 export const certificateByCode = (code: string) => one<Certificate>("SELECT * FROM certificates WHERE code = ?", code) ?? null;
 

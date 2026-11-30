@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/orders", label: "Payments" },
   { href: "/admin/companies", label: "Companies" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/progress", label: "Learner progress" },
   { href: "/admin/learners", label: "Manage learners" },
   { href: "/admin/certifications", label: "Certifications" },
   { href: "/admin/library", label: "Regulatory library" },

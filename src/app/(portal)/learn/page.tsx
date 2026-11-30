@@ -13,7 +13,7 @@ import { InvitePanel } from "@/components/portal/InvitePanel";
 import { BADGES, levelFor, LEVELS, recentXp, userBadges, weeklyRank } from "@/lib/portal/game";
 import { REFERRAL_XP, refCodeFor, referralStats } from "@/lib/portal/referrals";
 import { SITE_URL } from "@/lib/site";
-import { courseProgress, enrollmentsOf, progressMap, trialsOf } from "@/lib/portal/learning";
+import { courseProgress, enrollmentsOf, progressMap, syncCertificates, trialsOf } from "@/lib/portal/learning";
 
 export const metadata: Metadata = { title: "My quests" };
 
@@ -28,6 +28,7 @@ const ago = (iso: string) => {
 
 export default async function Dashboard() {
   const user = await requireUser("/learn");
+  syncCertificates(user); // issue any Certificate of Completion already earned
   const currency = await viewerCurrency(user);
   const level = levelFor(user.xp);
   const enrollments = enrollmentsOf(user.id);

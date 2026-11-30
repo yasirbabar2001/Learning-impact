@@ -898,3 +898,48 @@ test("free courses: the Basic level is free and earns a Certificate of Completio
   await expect(page.locator(".unlock-choice__price").first()).toHaveText("PKR 5,000");
   await expect(page.locator(".unlock-choice__price")).toHaveCount(1);
 });
+
+test("passing every stage issues a Certificate of Completion at once; admins follow progress and open certificates", async ({ browser }) => {
+  const dir = path.join(process.cwd(), "content/courses");
+  const course = readdirSync(dir)
+    .map((f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8")))
+    .find((c: { freeStages?: number; jurisdiction?: unknown }) => c.freeStages && !c.jurisdiction) as {
+    slug: string;
+    title: string;
+    sessions: { id: string; quiz: { answer: number }[] }[];
+  };
+  const admin = await adminPage(browser);
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.8.4.4" } })).newPage();
+  const email = `allstages${Date.now()}@example.com`;
+  await signUpIndividual(page, "Ayaan Allstages", email);
+  // Full access (as a Learning Impact Team member), then every stage passed.
+  await admin.goto(`/admin/learners?q=${encodeURIComponent(email)}`);
+  await admin.getByRole("button", { name: /Mark as Learning Impact Team/ }).click();
+  await page.goto(`/learn/${course.slug}`);
+  for (const s of course.sessions) {
+    expect((await page.request.post(`/api/learn/${course.slug}/${s.id}`, { data: { event: "complete" } })).status()).toBe(200);
+    const res = await page.request.post(`/api/scorm/${course.slug}/${s.id}`, { data: { responses: s.quiz.map((q) => q.answer) } });
+    expect((await res.json()).passed).toBe(true);
+  }
+
+  // Issued straight away, no approval and no exam needed.
+  await page.goto(`/learn/${course.slug}`);
+  const banner = page.locator(".done-banner");
+  await expect(banner).toContainText("You passed every stage!");
+  const pdf = await page.request.get((await banner.getByRole("link", { name: /Download certificate/ }).getAttribute("href"))!);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  await page.goto("/learn/certificates");
+  await expect(page.getByText("Certificate of Completion · all stages")).toBeVisible();
+  const code = (await page.locator(".trophy", { hasText: "all stages" }).locator("strong").first().textContent())!.trim();
+  await page.goto(`/verify/${code}`);
+  await expect(page.getByText("has completed every stage of the Learning Impact course")).toBeVisible();
+
+  // Admin › Learner progress: the row, its stages and the certificate PDF.
+  await admin.goto(`/admin/progress?q=${encodeURIComponent(email)}`);
+  const row = admin.locator("tr", { hasText: course.title });
+  await expect(row).toContainText(`${course.sessions.length}/${course.sessions.length} passed`);
+  await expect(row).toContainText("Completion (all stages)");
+  const href = await row.locator(".progress-certs a", { hasText: "View PDF" }).first().getAttribute("href");
+  const adminPdf = await admin.request.get(href!);
+  expect(adminPdf.headers()["content-type"]).toBe("application/pdf");
+});
