@@ -39,7 +39,7 @@ function Cycle({ items }: { items: Item[] }) {
     <>
       <div className="dg-cycle">
         <motion.svg viewBox="-170 -170 340 340" className="dg-cycle__ring" aria-hidden="true">
-          <motion.circle r={R} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="3" strokeDasharray="8 10" animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: "linear" }} />
+          <motion.circle r={R} fill="none" stroke="rgba(11,27,63,.18)" strokeWidth="3" strokeDasharray="8 10" animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: "linear" }} />
           {items.map((_, i) => {
             const a = ((i + 0.5) / n) * Math.PI * 2 - Math.PI / 2;
             return (

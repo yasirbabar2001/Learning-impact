@@ -9,7 +9,7 @@ export function Ring({ percent, size = 64, stroke = 6, color = "var(--c, #ffd23f
   return (
     <span className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(11,27,63,.1)" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}

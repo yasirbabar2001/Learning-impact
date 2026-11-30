@@ -1,0 +1,92 @@
+/* ================================================================
+   Navy & white theme: overrides loaded after globals.css and portal.css
+   ================================================================ */
+
+html { background: var(--bg); }
+.aurora {
+  background:
+    radial-gradient(55% 45% at 10% 0%, rgba(67, 56, 202, 0.07), transparent 70%),
+    radial-gradient(45% 40% at 95% 25%, rgba(13, 148, 136, 0.06), transparent 70%),
+    linear-gradient(180deg, #f5f7fc 0, #ffffff 520px);
+}
+.aurora__grid { opacity: 0.5; }
+
+/* Buttons */
+.btn--primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; box-shadow: 0 12px 30px -12px rgba(30, 58, 138, 0.6); }
+.btn--ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.nav__hire { background: linear-gradient(135deg, var(--accent), #0f766e) !important; color: #fff !important; }
+
+/* Premium is gold everywhere, so it stands apart from the blue "free" actions. */
+.cert__premium.btn--primary,
+.pbar__go,
+.cert-card__btn--premium,
+.fvp__cta.btn--primary,
+.unlock-banner .btn--primary {
+  background: var(--premium);
+  color: #0b1b3f;
+  border-color: transparent;
+  box-shadow: 0 10px 28px -10px rgba(245, 158, 11, 0.7);
+}
+.freeband__premium { border: 1px solid #f59e0b; color: #92400e; background: #fffbeb; }
+.freeband__premium:hover { background: var(--premium); color: #0b1b3f; }
+.fvp__row--top .fvp__col--premium { background: var(--premium); color: #0b1b3f; }
+.fvp__col--premium { background: rgba(245, 158, 11, 0.08); }
+.fvp__col--premium .fvp__yes { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+.stage-tag--premium { background: #fef3c7; color: #92400e; }
+
+/* Cards lift off the white page with a soft shadow. */
+.cert-card, .path3, .glass, .freeband, .fvp, .hire-band, .appband, .inspire__photo { box-shadow: 0 12px 34px -16px rgba(11, 27, 63, 0.22); }
+
+/* Navy top bars (site header and learner portal header) */
+.nav__inner, .pnav__inner { background: var(--navy) !important; border-color: transparent !important; box-shadow: 0 10px 30px -14px rgba(11, 27, 63, 0.5); }
+.nav__inner .nav__link, .nav__inner .brand, .nav__inner .logo, .nav__inner .brand__tagline,
+.pnav__inner .pnav__link, .pnav__inner .pnav__brand, .pnav__inner .logo, .pnav__inner .brand__tagline { color: rgba(255, 255, 255, 0.86) !important; }
+.nav__inner .nav__link.is-active, .nav__inner .nav__link:hover, .pnav__inner .pnav__link.is-active, .pnav__inner .pnav__link:hover { color: #fff !important; }
+.nav__inner .brand__tagline span:last-child, .pnav__inner .brand__tagline span:last-child { color: #fbbf24 !important; }
+.nav__inner .nav__pill { background: rgba(255, 255, 255, 0.14) !important; }
+.nav__inner .nav__login { color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important; background: transparent !important; }
+.nav__inner .nav__cta { background: #fff !important; color: var(--navy) !important; }
+.nav__inner .nav__suggest { color: #99f6e4 !important; border-color: rgba(153, 246, 228, 0.5) !important; background: transparent !important; }
+.nav__inner .nav__burger { color: #fff !important; background: rgba(255, 255, 255, 0.12) !important; }
+.nav__inner .nav__burger span, .nav__inner .nav__burger i { background: #fff !important; }
+.nav__menu { background: #fff !important; }
+
+/* Navy footer */
+.footer { background: var(--navy); color: #fff; margin-top: 40px; }
+.footer h2, .footer h3, .footer .logo, .footer strong { color: #fff; }
+.footer .muted, .footer a, .footer span, .footer .brand__tagline { color: rgba(255, 255, 255, 0.78); }
+.footer a:hover { color: #fff; }
+.footer .brand__tagline span:last-child { color: #fbbf24; }
+.footer .btn--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.footer__base { border-color: rgba(255, 255, 255, 0.14) !important; }
+
+/* Floating widgets keep their own brand colours. */
+.livechat { background: #16a34a !important; color: #fff !important; }
+.livechat * { color: #fff !important; }
+.ifspace__card, .ifspace__card * { color: #fff !important; }
+.ifspace__card a, .ifspace__card [class*="cta"] { color: #a7f3d0 !important; }
+
+/* Header fits its content on wide screens. */
+.nav__inner { max-width: 1380px; }
+
+/* Phone menu: a white sheet under the navy bar. */
+.menu { background: radial-gradient(circle at 85% 8%, rgba(67, 56, 202, 0.08), transparent 45%), radial-gradient(circle at 10% 95%, rgba(13, 148, 136, 0.08), transparent 45%), #ffffff; }
+.menu__link { color: var(--ink); }
+.menu__index { color: var(--accent); }
+.menu__hire { background: linear-gradient(135deg, var(--accent), #0f766e) !important; color: #fff !important; }
+.menu__suggest { color: var(--accent) !important; border-color: rgba(13, 148, 136, 0.55) !important; background: #fff !important; }
+.menu__suggest.menu__app { color: var(--ink) !important; border-color: var(--line-strong) !important; }
+
+/* Pop-ups are white cards. */
+.appmodal__card, .pmodal__card { background: #ffffff; box-shadow: 0 30px 80px -20px rgba(11, 27, 63, 0.45); }
+
+/* Caption on the team photo, ifSPACE pill and footer highlight. */
+.inspire__badge { background: rgba(255, 255, 255, 0.94); color: var(--ink); border-color: rgba(11, 27, 63, 0.12); }
+.ifspace, .ifspace * { color: #fff !important; }
+.ifspace__visit, .ifspace__link { color: #a7f3d0 !important; }
+.footer .rainbow-text, .footer .rainbow-text .split__word { background: linear-gradient(90deg, #5eead4, #fbbf24); -webkit-background-clip: text; background-clip: text; }
+
+/* Learner portal bar: active tab and avatar. */
+.pnav__inner .pnav__link.is-active, .pnav__inner .pnav__link[aria-current="page"] { background: rgba(255, 255, 255, 0.14) !important; color: #fff !important; }
+.pnav__inner .pnav__link.is-active *, .pnav__inner .pnav__link[aria-current="page"] * { color: #fff !important; }
+.pnav__inner .pnav__pill { background: rgba(255, 255, 255, 0.14) !important; }

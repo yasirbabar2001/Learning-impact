@@ -9,6 +9,7 @@ import { Effects } from "@/components/Effects";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./portal.css";
+import "./theme.css";
 
 const display = Outfit({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a23", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0b1b3f", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
