@@ -124,3 +124,14 @@ html { background: var(--bg); }
 @media (max-width: 520px) {
   .type-switch { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
 }
+
+/* Certificate actions: download + LinkedIn (brand blue) */
+.cert-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cert-actions__li { background: #0a66c2; color: #fff; box-shadow: 0 10px 26px -12px rgba(10, 102, 194, 0.8); }
+.cert-actions__li:hover { background: #004182; }
+.cert-actions__in { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: #fff; color: #0a66c2; font-weight: 900; font-size: 13px; font-family: Arial, sans-serif; }
+.cert-ready { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 20px 22px; margin-bottom: 18px; border-radius: 22px; border: 1px solid rgba(245, 158, 11, 0.5); background: linear-gradient(135deg, #fffbeb, #eff6ff); }
+.cert-ready__icon { font-size: 40px; }
+.cert-ready > div:nth-child(2) { flex: 1; min-width: 240px; }
+.cert-ready p { margin: 4px 0 0; }
+.li-step { margin-top: 10px; font-size: 14px; color: var(--muted); }

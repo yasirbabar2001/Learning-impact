@@ -4,6 +4,7 @@ import { catalogEntry, getCourse } from "../courses/catalog";
 import type { Course, Session } from "../courses/schema";
 import { hasAdminAccess, isTeamMember, newId, type User } from "./auth";
 import { freeStagesOf, issueCompletionIfDone } from "./completion";
+import { issueMissingVerified } from "./exam";
 import { awardXp, grantBadge, XP } from "./game";
 
 export const QUIZ_PASS = 7; // out of 10
@@ -127,11 +128,19 @@ const boughtStages = (userId: string, slug: string) =>
  * Admin previews are skipped.
  */
 export function syncCertificates(user: User) {
-  const slugs = all<{ course_slug: string }>("SELECT DISTINCT course_slug FROM session_progress WHERE user_id = ? AND quiz_passed_at IS NOT NULL", user.id);
+  const slugs = all<{ course_slug: string }>(
+    `SELECT DISTINCT course_slug FROM session_progress WHERE user_id = ? AND quiz_passed_at IS NOT NULL
+     UNION SELECT DISTINCT course_slug FROM exam_attempts WHERE user_id = ? AND passed = 1`,
+    user.id,
+    user.id,
+  );
   for (const { course_slug } of slugs) {
     const course = getCourse(course_slug);
-    const access = course ? accessFor(user, course_slug) : null;
-    if (course && access && access.mode !== "preview") issueCompletionIfDone(user.id, course);
+    if (!course) continue;
+    // A passed final exam always earns its verified certificate (even if the person is now an admin).
+    issueMissingVerified(user.id, course);
+    const access = accessFor(user, course_slug);
+    if (access && access.mode !== "preview") issueCompletionIfDone(user.id, course);
   }
 }
 

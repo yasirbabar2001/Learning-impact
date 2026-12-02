@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CertActions } from "@/components/portal/CertActions";
 import { FreeVsPremium } from "@/components/portal/FreeVsPremium";
 import { PremiumBar } from "@/components/portal/PremiumBar";
 import { QuestMap, type MapNode } from "@/components/portal/QuestMap";
@@ -22,7 +23,7 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
   const access = accessFor(user, slug);
   if (!access) redirect(`/certifications/${slug}`);
   const { mode, enrollment } = access;
-  if (mode !== "preview") syncCertificates(user);
+  syncCertificates(user);
   const p = courseProgress(course, progressMap(user.id, slug));
   const shown = stagesFor(course, user.id, mode);
   const currency = await viewerCurrency(user);
@@ -187,6 +188,22 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
           </div>
         </section>
       )}
+      {cert && (
+        <section className="container">
+          <div className="cert-ready" role="status">
+            <span className="cert-ready__icon" aria-hidden="true">
+              🏆
+            </span>
+            <div>
+              <strong>Final boss defeated! Your verified certificate is ready.</strong>
+              <p className="muted">
+                Final exam {cert.percent}% · code {cert.code}. Download it and add it to your LinkedIn profile so employers can verify it.
+              </p>
+            </div>
+            <CertActions cert={cert} course={course.title} />
+          </div>
+        </section>
+      )}
       {allStagesCert && (
         <section className="container">
           <div className="done-banner glass" role="status">
@@ -200,15 +217,7 @@ export default async function QuestPage({ params }: { params: Promise<{ slug: st
                 {!cert && mode === "full" && p.examUnlocked ? " Pass the final exam as well to earn the verified certificate." : ""}
               </p>
             </div>
-            <div className="done-banner__ctas">
-              <a href={`/api/certificates/${allStagesCert.code}`} target="_blank" rel="noreferrer" className="btn btn--primary">
-                <span className="btn__label">Download certificate</span>
-                <span className="btn__arrow">↓</span>
-              </a>
-              <Link href="/learn/certificates" className="btn btn--ghost">
-                <span className="btn__label">My certificates</span>
-              </Link>
-            </div>
+            <CertActions cert={allStagesCert} course={course.title} compact />
           </div>
         </section>
       )}

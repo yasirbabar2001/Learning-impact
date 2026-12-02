@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { issueCertificateAction } from "@/app/admin/portal-actions";
 import { getCourse } from "@/lib/courses/catalog";
 import { certKind } from "@/lib/certificates/kinds";
 import { all } from "@/lib/db";
@@ -111,6 +112,16 @@ export default async function AdminProgress({ searchParams }: { searchParams: Pr
                   </td>
                   <td>{r.examAttempts ? `${r.examBest ?? 0}% · ${r.examAttempts} attempt(s)` : <span className="muted">Not taken</span>}</td>
                   <td>
+                    {!r.certificates.some((c) => c.kind === "verified") && (
+                      <form action={issueCertificateAction} className="progress-issue">
+                        <input type="hidden" name="userId" value={r.userId} />
+                        <input type="hidden" name="slug" value={r.slug} />
+                        <input type="hidden" name="percent" value={r.examBest ?? Math.round((r.stages.reduce((n, s) => n + s.best, 0) / Math.max(1, r.stages.reduce((n, s) => n + s.of, 0))) * 100)} />
+                        <button className="inline-link" title="Issue the verified certificate by hand, e.g. if an exam pass was not recorded">
+                          + Issue verified certificate
+                        </button>
+                      </form>
+                    )}
                     {r.certificates.length === 0 ? (
                       <span className="muted">{r.passed === r.total ? "Issuing…" : "Not yet"}</span>
                     ) : (

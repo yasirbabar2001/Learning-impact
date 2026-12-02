@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CertActions } from "@/components/portal/CertActions";
+import { syncCertificates } from "@/lib/portal/learning";
 import { notFound } from "next/navigation";
 import { Ring } from "@/components/portal/Ring";
 import { Reveal } from "@/components/Reveal";
@@ -16,6 +18,7 @@ export default async function ExamResult({ params }: { params: Promise<{ slug: s
   const attempt = one<Attempt>("SELECT * FROM exam_attempts WHERE id = ? AND user_id = ?", id, user.id);
   if (!course || !attempt || !attempt.submitted_at) notFound();
   const passed = Boolean(attempt.passed);
+  syncCertificates(user); // issues the certificate for a passed exam if it is somehow missing
   const cert = certificateFor(user.id, slug);
   const enrollment = enrollmentFor(user.id, slug);
   const left = attemptsAllowed(enrollment?.extra_attempts ?? 0) - attemptsOf(user.id, slug).filter((a) => a.submitted_at).length;
@@ -60,10 +63,7 @@ export default async function ExamResult({ params }: { params: Promise<{ slug: s
         </ul>
         <div className="lesson__actions">
           {cert ? (
-            <Link href="/learn/certificates" className="btn btn--primary">
-              <span className="btn__label">My certificates</span>
-              <span className="btn__arrow">→</span>
-            </Link>
+            <CertActions cert={cert} course={course.title} />
           ) : (
             <Link href={`/learn/${slug}/exam`} className="btn btn--primary">
               <span className="btn__label">Back to the exam</span>

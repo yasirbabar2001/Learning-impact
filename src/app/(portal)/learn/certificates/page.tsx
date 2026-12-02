@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { getCourse } from "@/lib/courses/catalog";
 import { certKind } from "@/lib/certificates/kinds";
+import { linkedinAddUrl } from "@/lib/certificates/linkedin";
 import { requireUser } from "@/lib/portal/auth";
 import { syncCertificates } from "@/lib/portal/learning";
 import { certificatesOf } from "@/lib/portal/exam";
@@ -39,7 +40,7 @@ export default async function CertificatesPage() {
             const issued = new Date(c.issued_at);
             const verifyUrl = `${SITE_URL}/verify/${c.code}`;
             const k = certKind(c.kind);
-            const linkedin = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(`${course?.title ?? ""}${k.linkedin}`)}&organizationName=${encodeURIComponent("Learning Impact")}&issueYear=${issued.getFullYear()}&issueMonth=${issued.getMonth() + 1}&certUrl=${encodeURIComponent(verifyUrl)}&certId=${encodeURIComponent(c.code)}`;
+            const linkedin = linkedinAddUrl(c, course?.title ?? "");
             return (
               <Reveal key={c.id} delay={i * 0.08}>
                 <article className="trophy glass spot" style={{ ["--c" as string]: course?.quest.color ?? "#ffd23f" }}>
@@ -55,8 +56,13 @@ export default async function CertificatesPage() {
                         <span className="btn__label">Download PDF</span>
                         <span className="btn__arrow">↓</span>
                       </a>
-                      <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--sm">
-                        <span className="btn__label">Add to LinkedIn</span>
+                      <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn--sm cert-actions__li">
+                        <span className="btn__label">
+                          <b className="cert-actions__in" aria-hidden="true">
+                            in
+                          </b>{" "}
+                          Add to LinkedIn profile
+                        </span>
                       </a>
                       <a
                         href={`https://wa.me/?text=${encodeURIComponent(`I just earned my ${course?.title ?? ""} certification on Learning Impact! 🏆 Verify it here: ${verifyUrl}`)}`}

@@ -9,7 +9,9 @@ import { catalogEntry, isTopic, saveCourseSettings } from "@/lib/courses/catalog
 import { formatMoney } from "@/lib/money";
 import { saveUsdRate } from "@/lib/portal/currency";
 import { now, one, run } from "@/lib/db";
-import { createPasswordReset, currentUser } from "@/lib/portal/auth";
+import { createPasswordReset, currentUser, newId } from "@/lib/portal/auth";
+import { certCode } from "@/lib/portal/exam";
+import { getCourse } from "@/lib/courses/catalog";
 import { approveOrder, orderStageLabel, enroll, paymentSettings, rejectOrder, savePaymentSettings, type Order } from "@/lib/portal/commerce";
 import { button, esc, sendMail, sendMailDetailed } from "@/lib/portal/mail";
 import { SITE_URL } from "@/lib/site";
@@ -205,4 +207,28 @@ export async function testEmailAction(_: AdminFormState, fd: FormData): Promise<
   if (!to.success) return { message: "Enter the address to send the test to." };
   const r = await sendMailDetailed(to.data, "Learning Impact e-mail test", "<p>E-mail from the website is working. Learners will receive their verification codes.</p>");
   return r.ok ? { ok: true, message: `Sent to ${to.data}. Check the inbox (and spam folder).` } : { message: `Sending failed: ${r.error}` };
+}
+
+/** Admin › Learner progress: issue a verified certificate by hand (e.g. an exam passed but not recorded). */
+export async function issueCertificateAction(fd: FormData) {
+  await requireAdmin();
+  const userId = String(fd.get("userId") ?? "");
+  const slug = String(fd.get("slug") ?? "");
+  const percent = Math.max(0, Math.min(100, Math.round(Number(fd.get("percent") ?? 0)) || 0));
+  const user = one<{ id: string; name: string }>("SELECT id, name FROM users WHERE id = ?", userId);
+  const course = getCourse(slug);
+  if (!user || !course) return;
+  if (one<{ id: string }>("SELECT id FROM certificates WHERE user_id = ? AND course_slug = ? AND kind = 'verified'", userId, slug)) return;
+  run(
+    "INSERT INTO certificates (id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at, kind) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, 'verified')",
+    newId(),
+    certCode(),
+    userId,
+    slug,
+    user.name,
+    percent,
+    now(),
+  );
+  run("UPDATE enrollments SET completed_at = COALESCE(completed_at, ?) WHERE user_id = ? AND course_slug = ?", now(), userId, slug);
+  revalidatePath("/admin/progress");
 }

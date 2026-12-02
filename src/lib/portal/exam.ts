@@ -145,7 +145,7 @@ export function submitAttempt(attempt: Attempt, course: Course, holderName: stri
     const anyCertificate = one<{ id: string }>("SELECT id FROM certificates WHERE user_id = ? AND course_slug = ? AND kind = 'verified'", attempt.user_id, course.slug);
     if (passed && !anyCertificate) {
       run(
-        "INSERT INTO certificates (id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO certificates (id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'verified')",
         newId(),
         certCode(),
         attempt.user_id,
@@ -190,4 +190,36 @@ export function attemptBreakdown(course: Course, attempt: Attempt) {
 export function closeExpired(userId: string, course: Course, holderName: string) {
   const open = openAttempt(userId, course.slug);
   if (open && Date.parse(open.deadline_at) + GRACE_MS < Date.now()) submitAttempt(open, course, holderName);
+}
+
+/**
+ * Issues the verified certificate for a passed final exam that has none (for example an exam passed while an older
+ * database rule blocked a second certificate on the same course). Revoked certificates are never re-issued.
+ */
+export function issueMissingVerified(userId: string, course: Course): string | null {
+  if (one<{ id: string }>("SELECT id FROM certificates WHERE user_id = ? AND course_slug = ? AND kind = 'verified'", userId, course.slug)) return null;
+  const best = one<Attempt>(
+    "SELECT * FROM exam_attempts WHERE user_id = ? AND course_slug = ? AND submitted_at IS NOT NULL AND passed = 1 ORDER BY percent DESC, submitted_at LIMIT 1",
+    userId,
+    course.slug,
+  );
+  if (!best) return null;
+  const holder = one<{ name: string }>("SELECT name FROM users WHERE id = ?", userId)?.name ?? "";
+  const code = certCode();
+  run(
+    "INSERT INTO certificates (id, code, user_id, course_slug, attempt_id, holder_name, percent, issued_at, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'verified')",
+    newId(),
+    code,
+    userId,
+    course.slug,
+    best.id,
+    holder,
+    best.percent ?? 0,
+    best.submitted_at ?? now(),
+  );
+  run("UPDATE enrollments SET completed_at = COALESCE(completed_at, ?) WHERE user_id = ? AND course_slug = ?", now(), userId, course.slug);
+  awardXp(userId, `exam-pass:${course.slug}`, `Certified: ${course.title}`, XP.examPass);
+  grantBadge(userId, "boss-slayer");
+  grantBadge(userId, `course:${course.slug}`);
+  return code;
 }

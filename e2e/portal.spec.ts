@@ -1006,3 +1006,57 @@ test("students sign up as Student with their degree, and the Students section is
   await expect(admin.locator("tr", { hasText: email })).toContainText("Student");
   await expect(admin.locator("tr", { hasText: email })).toContainText("BS Computer Science");
 });
+
+test("passing the final exam gives a downloadable verified certificate with an Add to LinkedIn profile button", async ({ browser }) => {
+  test.setTimeout(240000);
+  const dir = path.join(process.cwd(), "content/courses");
+  const course = JSON.parse(readFileSync(path.join(dir, "interview-expert.json"), "utf8")) as {
+    slug: string;
+    title: string;
+    sessions: { id: string; quiz: { answer: number }[] }[];
+    exam: { bank: { question: string; options: string[]; answer: number }[] };
+  };
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.8.7.31" } })).newPage();
+  await signUpIndividual(page, "Salman Exam", `exam${Date.now()}@example.com`);
+  await page.goto(`/learn/${course.slug}`); // completely free course: enrolled on first open
+  for (const s of course.sessions) {
+    await page.request.post(`/api/learn/${course.slug}/${s.id}`, { data: { event: "complete" } });
+    await page.request.post(`/api/scorm/${course.slug}/${s.id}`, { data: { responses: s.quiz.map((q) => q.answer) } });
+  }
+  // Sit the exam and answer every question correctly.
+  await page.goto(`/learn/${course.slug}/exam`);
+  await page.locator(".boss__start input[type=checkbox]").check();
+  await page.getByRole("button", { name: /Start the exam now/ }).click();
+  await expect(page).toHaveURL(/\/exam\/sit/);
+  const byQuestion = new Map(course.exam.bank.map((q) => [q.question, q.options[q.answer]]));
+  const total = Number((await page.locator(".exam__q .exam__qhead").textContent())!.match(/of (\d+)/)![1]);
+  for (let n = 1; n <= total; n++) {
+    // Each question slides in; wait until question n is the one on screen.
+    const q = page.locator(".exam__q", { hasText: `Question ${n} of ${total}` });
+    await expect(q).toHaveCount(1);
+    await page.waitForTimeout(350);
+    const text = (await q.locator("h2").textContent())!.trim();
+    const right = byQuestion.get(text)!;
+    const opts = q.locator(".check-opt span");
+    const labels = (await opts.allTextContents()).map((t) => t.trim());
+    await q.locator(".check-opt").nth(labels.indexOf(right)).click();
+    await expect(q.locator(".exam__saved")).toContainText("Answer saved");
+    if (n < total) await q.getByRole("button", { name: /^Next/ }).click();
+  }
+  await page.locator(".exam__q").getByRole("button", { name: /Finish exam/ }).click();
+  await page.getByRole("button", { name: /Submit now/ }).click();
+  await expect(page).toHaveURL(/\/exam\/result\//);
+
+  // Result page: download and LinkedIn straight away.
+  const pdfLink = page.getByRole("link", { name: /Download certificate/ }).first();
+  await expect(pdfLink).toBeVisible();
+  const pdf = await page.request.get((await pdfLink.getAttribute("href"))!);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  const li = page.getByRole("link", { name: /Add to LinkedIn profile/ }).first();
+  await expect(li).toHaveAttribute("href", /linkedin\.com\/profile\/add\?startTask=CERTIFICATION_NAME.*organizationName=Learning\+Impact.*certId=LI-/);
+
+  // Quest map: the verified certificate banner with the same buttons.
+  await page.goto(`/learn/${course.slug}`);
+  await expect(page.locator(".cert-ready")).toContainText("Your verified certificate is ready");
+  await expect(page.locator(".cert-ready").getByRole("link", { name: /Add to LinkedIn profile/ })).toBeVisible();
+});
