@@ -24,6 +24,8 @@ export type CatalogCard = {
   image?: string | null;
   /** Free & Premium course: free Basic level, `price` is the Premium upgrade. */
   premium?: boolean;
+  /** Students section: completely free (every stage, exam and certificate). */
+  student?: boolean;
 };
 
 export function CertCatalog({ items }: { items: CatalogCard[] }) {
@@ -54,7 +56,7 @@ export function CertCatalog({ items }: { items: CatalogCard[] }) {
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(i * 0.04, 0.35) }}
             >
-              <Link href={`/certifications/${c.slug}`} className={`cert-card spot ${c.available ? "" : "is-soon"}`} style={{ ["--c" as string]: c.color }}>
+              <Link href={`/certifications/${c.slug}`} className={`cert-card spot ${c.available ? "" : "is-soon"} ${c.student ? "cert-card--student" : ""}`} style={{ ["--c" as string]: c.color }}>
                 <span className="cert-card__glow" aria-hidden="true" />
                 <CourseCover slug={c.slug} color={c.color} flag={c.flag} image={c.image} label="" className="cover--card" />
                 <span className="cert-card__top">
@@ -62,7 +64,9 @@ export function CertCatalog({ items }: { items: CatalogCard[] }) {
                     {c.flag && <span className="flag flag--sm" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.flag }} />}
                     {c.country || c.category}
                   </span>
-                  {c.premium ? (
+                  {c.student ? (
+                    <span className="tag student-tag">🎓 100% Free · Students</span>
+                  ) : c.premium ? (
                     <span className="tag free-tag">🎁 Free course</span>
                   ) : c.available ? (
                     <span className="tag free-tag">🎁 Start for free</span>
@@ -78,7 +82,14 @@ export function CertCatalog({ items }: { items: CatalogCard[] }) {
                   {c.hours ? <span>{c.hours} hours</span> : null}
                   {c.level ? <span>{c.level}</span> : null}
                 </span>
-                {c.premium ? (
+                {c.student ? (
+                  <span className="cert-card__foot">
+                    <strong>Free · all stages, exam & certificates</strong>
+                    <span className="cert-card__go" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                ) : c.premium ? (
                   <span className="cert-card__actions-space" aria-hidden="true" />
                 ) : (
                   <span className="cert-card__foot">

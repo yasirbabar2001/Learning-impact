@@ -15,6 +15,7 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const e = catalogEntry(slug);
   if (!e || !e.course) notFound();
   if (!e.available) redirect(`/certifications/${slug}`);
+  if (e.course.allFree) redirect(`/learn/${slug}`); // Students section: completely free, nothing to pay
   if (!isTeam && (enrollmentFor(user.id, slug) || isTeamMember(user))) redirect(`/learn/${slug}`); // team members learn for free
   const company = user.account_type === "company" && user.company_role === "manager" ? companyOf(user) : null;
   if (isTeam && !company) redirect("/company/setup");

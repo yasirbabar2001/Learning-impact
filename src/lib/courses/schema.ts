@@ -135,6 +135,13 @@ export const courseSchema = z.object({
    * Completion; the rest (Advanced), the final exam and the verified certificate need the Premium upgrade.
    */
   freeStages: z.number().int().min(1).max(4).optional(),
+  /**
+   * Completely free course: every stage, the final exam and both certificates, for any signed-in learner (they are
+   * enrolled free of charge the first time they open it). Listed even without an admin price.
+   */
+  allFree: z.boolean().optional(),
+  /** A separate section of the catalogue the course belongs to (e.g. "students"). */
+  section: z.enum(["students"]).optional(),
   /** Price and listing used until an administrator saves this course's own settings (e.g. 5000 for Premium). */
   defaultPricePkr: z.number().int().min(0).max(1_000_000).optional(),
   category: z.enum(CATEGORIES),

@@ -17,7 +17,7 @@ export type ProgressRow = {
   lessons: number;
   passed: number;
   stages: { title: string; lesson: boolean; passed: boolean; best: number; of: number }[];
-  access: "Enrolled" | "Team" | "Free / trial";
+  access: "Enrolled" | "Team" | "Free / trial" | "Free (students)";
   lastActive: string;
   examBest: number | null;
   examAttempts: number;
@@ -90,7 +90,7 @@ export function adminProgress(f: ProgressFilter): ProgressRow[] {
       lessons: stages.filter((s) => s.lesson).length,
       passed: stages.filter((s) => s.passed).length,
       stages,
-      access: enr ? (enr.source === "admin" && u.is_team ? "Team" : "Enrolled") : "Free / trial",
+      access: course.allFree ? "Free (students)" : enr ? (enr.source === "admin" && u.is_team ? "Team" : "Enrolled") : "Free / trial",
       lastActive: pair.last,
       examBest: exam?.best ?? null,
       examAttempts: exam?.n ?? 0,

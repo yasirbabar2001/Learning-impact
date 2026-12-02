@@ -52,9 +52,11 @@ export function accessFor(user: User, slug: string): Access | null {
   const enrollment = enrollmentFor(user.id, slug);
   if (enrollment) return { mode: "full", enrollment };
   if (hasAdminAccess(user)) return { mode: "preview", enrollment: null };
-  const available = Boolean(catalogEntry(slug)?.available);
-  if (available && isTeamMember(user)) {
-    // Learning Impact Team members are enrolled free of charge the first time they open a published certification.
+  const entry = catalogEntry(slug);
+  const available = Boolean(entry?.available);
+  if (available && (isTeamMember(user) || entry?.course?.allFree)) {
+    // Learning Impact Team members (any published certification) and everyone on a completely free course (the
+    // Students section) are enrolled free of charge the first time they open it: every stage, exam and certificate.
     run(
       "INSERT OR IGNORE INTO enrollments (id, user_id, course_slug, source, order_id, company_id, created_at) VALUES (?, ?, ?, 'admin', NULL, NULL, ?)",
       newId(),

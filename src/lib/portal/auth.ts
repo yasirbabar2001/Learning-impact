@@ -29,6 +29,10 @@ export type User = {
   reminders: number;
   is_admin: number;
   is_team: number;
+  /** Signed up as a student (school, college or university), with their level and degree / programme. */
+  is_student: number;
+  study_level: string;
+  study_program: string;
   gender: string;
   created_at: string;
 };

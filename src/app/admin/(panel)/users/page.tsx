@@ -16,6 +16,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const counts = {
     individual: users.filter((u) => u.account_type === "individual").length,
     company: users.filter((u) => u.account_type === "company").length,
+    student: users.filter((u) => u.is_student).length,
     female: users.filter((u) => u.gender === "Female").length,
     male: users.filter((u) => u.gender === "Male").length,
   };
@@ -25,7 +26,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         <div>
           <h1 className="h3">Users</h1>
           <p className="muted">
-            {users.length} user(s) shown · {counts.individual} individual · {counts.company} company · {counts.female} female · {counts.male} male
+            {users.length} user(s) shown · {counts.individual} individual ({counts.student} students) · {counts.company} company · {counts.female} female · {counts.male} male
           </p>
         </div>
         <a className="btn btn--primary btn--sm" href={`/admin/users-export${qs ? `?${qs}` : ""}`} download>
@@ -39,6 +40,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         <select name="type" defaultValue={f.type ?? ""} aria-label="Account type">
           <option value="">All account types</option>
           <option value="individual">Individual</option>
+          <option value="student">Student</option>
           <option value="company">Company</option>
         </select>
         <select name="gender" defaultValue={f.gender ?? ""} aria-label="Gender">
@@ -105,7 +107,15 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 <td>{u.email}</td>
                 <td className="nowrap">{u.phone || "—"}</td>
                 <td>{u.gender || "—"}</td>
-                <td>{u.account_type === "company" ? "Company" : "Individual"}</td>
+                <td>
+                  {u.account_type === "company" ? "Company" : u.is_student ? "🎓 Student" : "Individual"}
+                  {u.is_student ? (
+                    <span className="muted progress-sub">
+                      {u.study_program}
+                      {u.study_level ? ` · ${u.study_level}` : ""}
+                    </span>
+                  ) : null}
+                </td>
                 <td>{u.company ?? u.organisation ?? "—"}</td>
                 <td>{u.designation || "—"}</td>
                 <td>

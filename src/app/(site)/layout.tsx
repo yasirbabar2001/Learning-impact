@@ -1,4 +1,5 @@
 import { Footer } from "@/components/Footer";
+import { StudentRibbon } from "@/components/students/StudentRibbon";
 import { LiveChat } from "@/components/LiveChat";
 import { AppPrompt } from "@/components/app/AppPrompt";
 import { Nav } from "@/components/Nav";
@@ -23,6 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <>
+      <StudentRibbon />
       {settings.announcement && <div className="announce">{settings.announcement}</div>}
       <Nav account={user ? { home: user.email_verified_at ? homeFor(user) : "/verify-email", admin: hasAdminAccess(user), team: isTeamMember(user), name: user.name, email: user.email } : null} />
       {children}

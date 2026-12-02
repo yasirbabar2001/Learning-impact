@@ -773,7 +773,8 @@ test("the Programs menu offers the three kinds of training; visitors can suggest
   await page.goto("/");
   await page.locator(".nav__links").getByRole("link", { name: /Programs/ }).hover();
   const menu = page.getByRole("menu", { name: "Programs" });
-  await expect(menu.getByRole("menuitem")).toHaveCount(4); // Free courses, Skills, Regulatory, Corporate
+  await expect(menu.getByRole("menuitem")).toHaveCount(5); // Students, Free courses, Skills, Regulatory, Corporate
+  await expect(menu.getByRole("menuitem").first()).toContainText("Students: 100% free");
   await expect(menu).toContainText("Skills quests");
   await expect(menu).toContainText("Regulatory quests");
   await expect(menu).toContainText("Corporate training programs");
@@ -848,7 +849,10 @@ test("free courses: the Basic level is free and earns a Certificate of Completio
   await expect(cell.getByRole("link", { name: /Go Premium/ })).toContainText("Premium · PKR 5,000");
   // The home page shows the free courses in its first screen.
   await page.goto("/");
-  await expect(page.locator(".freeband")).toBeInViewport();
+  // The Students section comes first; the free courses banner follows it.
+  await expect(page.locator(".sband")).toBeInViewport();
+  await page.locator(".freeband").scrollIntoViewIfNeeded();
+  await expect(page.locator(".freeband")).toBeVisible();
   await expect(page.locator(".freeband")).toContainText("Start free. Get certified.");
   await expect(page.locator(".freeband").getByRole("link", { name: /Go Premium · PKR 5,000/ })).toBeVisible();
   await page.locator(".freeband").getByRole("link", { name: /Start a free course/ }).click();
@@ -942,4 +946,63 @@ test("passing every stage issues a Certificate of Completion at once; admins fol
   const href = await row.locator(".progress-certs a", { hasText: "View PDF" }).first().getAttribute("href");
   const adminPdf = await admin.request.get(href!);
   expect(adminPdf.headers()["content-type"]).toBe("application/pdf");
+});
+
+test("students sign up as Student with their degree, and the Students section is completely free", async ({ browser }) => {
+  const dir = path.join(process.cwd(), "content/courses");
+  const course = readdirSync(dir)
+    .map((f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8")))
+    .find((c: { section?: string }) => c.section === "students") as { slug: string; title: string; sessions: { id: string; quiz: { answer: number }[] }[] } | undefined;
+  test.skip(!course, "no Students course in content/courses");
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.8.6.6" } })).newPage();
+
+  // Highlighted at the top of every page and of the home page.
+  await page.goto("/");
+  await expect(page.locator(".sribbon")).toContainText("100% FREE");
+  await expect(page.locator(".sband")).toBeInViewport();
+  await page.locator(".sband").getByRole("link", { name: /Start free as a student/ }).click();
+  await expect(page).toHaveURL(/view=students/);
+  await expect(page.locator(".cert-card--student").first()).toContainText("100% Free · Students");
+
+  // The course page offers a free start, with no payment or team seats.
+  await page.goto(`/certifications/${course!.slug}`);
+  await expect(page.locator(".cert__price")).toHaveText("100% Free");
+  await expect(page.getByRole("link", { name: /Buy seats/ })).toHaveCount(0);
+
+  // Sign up as a Student: level and degree are asked (the degree is required).
+  const email = `student${Date.now()}@example.com`;
+  await page.goto("/register");
+  await page.getByRole("radio", { name: /Student/ }).click();
+  await page.getByLabel(/Full name/).fill("Zara Student");
+  await page.getByLabel("E-mail", { exact: false }).first().fill(email);
+  await page.locator("select[name=studyLevel]").selectOption("Bachelor's degree");
+  await page.getByLabel(/School \/ college \/ university/).fill("University of the Punjab");
+  await page.locator("input[name=password]").fill("password123");
+  await page.locator("input[name=terms]").check();
+  await fillMobileAndGender(page);
+  // The degree / programme is required (the browser asks for it before sending the form).
+  await expect(page.locator("input[name=studyProgram]")).toHaveAttribute("required", "");
+  await page.getByLabel(/Degree \/ programme/).fill("BS Computer Science");
+  await page.getByRole("button", { name: /Create my account/ }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await typeCode(page, await codeFor(email));
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page).toHaveURL(/welcome=1/);
+
+  // Every stage is open for free, and passing them all issues the certificate; checkout never asks for payment.
+  await page.goto(`/checkout/${course!.slug}`);
+  await expect(page).toHaveURL(new RegExp(`/learn/${course!.slug}$`));
+  for (const s of course!.sessions) {
+    expect((await page.request.post(`/api/learn/${course!.slug}/${s.id}`, { data: { event: "complete" } })).status()).toBe(200);
+    const res = await page.request.post(`/api/scorm/${course!.slug}/${s.id}`, { data: { responses: s.quiz.map((q) => q.answer) } });
+    expect((await res.json()).passed).toBe(true);
+  }
+  await page.goto(`/learn/${course!.slug}`);
+  await expect(page.locator(".done-banner")).toContainText("You passed every stage!");
+
+  // Admin › Users shows the student and their degree.
+  const admin = await adminPage(browser);
+  await admin.goto(`/admin/users?q=${encodeURIComponent(email)}`);
+  await expect(admin.locator("tr", { hasText: email })).toContainText("Student");
+  await expect(admin.locator("tr", { hasText: email })).toContainText("BS Computer Science");
 });

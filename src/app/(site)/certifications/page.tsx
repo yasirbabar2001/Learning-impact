@@ -6,7 +6,7 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Flag } from "@/components/Flag";
-import { catalog, freeCatalog, regulatoryCatalog } from "@/lib/courses/catalog";
+import { catalog, freeCatalog, regulatoryCatalog, studentCatalog } from "@/lib/courses/catalog";
 import { formatMoney } from "@/lib/money";
 import { currentUser } from "@/lib/portal/auth";
 import { priceIn, viewerCurrency } from "@/lib/portal/currency";
@@ -35,8 +35,10 @@ export default async function CertificationsPage({ searchParams }: { searchParam
   // ?view=skills: only the capacity building & technical quests, catalogue first (the home page's "Skills" card links here).
   // ?view=free: only the Free & Premium courses.
   const view = (await searchParams).view;
+  // ?view=students: only the Students section (completely free courses).
   const freeOnly = view === "free";
-  const skillsOnly = view === "skills" || freeOnly;
+  const studentsOnly = view === "students";
+  const skillsOnly = view === "skills" || freeOnly || studentsOnly;
   const currency = await viewerCurrency(await currentUser());
   const referrer = referrerByCode((await cookies()).get(REF_COOKIE)?.value);
   const items = catalog().map((c) => ({
@@ -70,8 +72,26 @@ export default async function CertificationsPage({ searchParams }: { searchParam
       image: coverUrl(c.slug),
       premium: true,
     }));
-  if (freeOnly) items.splice(0, items.length);
-  items.unshift(...freeItems);
+  const studentItems = studentCatalog()
+    .filter((c) => c.available)
+    .map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      tagline: c.course?.tagline ?? c.tagline,
+      category: "🎓 Students",
+      color: c.color,
+      available: true,
+      price: "Free",
+      level: c.course?.level ?? null,
+      hours: c.course?.hours ?? null,
+      stages: c.course?.sessions.length ?? null,
+      questName: c.course?.quest.name ?? null,
+      image: coverUrl(c.slug),
+      student: true,
+    }));
+  if (freeOnly || studentsOnly) items.splice(0, items.length);
+  if (!studentsOnly) items.unshift(...freeItems);
+  if (!freeOnly) items.unshift(...studentItems); // the Students section always comes first
   const live = regulatoryCatalog().filter((q) => q.available);
   const regulatory = live.length;
   const countries = TARGETS.map((t) => ({ ...t, flag: flagSvg(t.code), quests: live.filter((q) => q.jurisdiction === t.code).length })).filter((t) => t.quests > 0);
@@ -97,7 +117,14 @@ export default async function CertificationsPage({ searchParams }: { searchParam
   return skillsOnly ? (
     <>
       <ScrollToHash />
-      {freeOnly ? (
+      {studentsOnly ? (
+        <PageHero eyebrow="🎓 For students · 100% free" title="Study smarter. Get hired." highlight="Free for students.">
+          <p>
+            {studentItems.length} trainings made for school, college and university students: land your internship, ace interviews, top your exams and balance study
+            with life. Every stage, the final exam and both certificates are completely free.
+          </p>
+        </PageHero>
+      ) : freeOnly ? (
         <PageHero eyebrow="🎁 Free courses" title="Learn for free, get a" highlight="free certificate.">
           <p>
             {freeItems.length} practical courses, from AI tools to spoken English. The Basic level of each is free and ends with a Certificate of Completion. Want

@@ -74,10 +74,12 @@ function entry(t: Topic, jurisdiction: string | null, settings: Map<string, Sett
   const s = settings.get(t.slug);
   // A course can carry a default price (Free & Premium courses: PKR 5,000) that applies, published, until an
   // administrator saves its settings.
-  const pricePkr = s ? s.price_pkr : (course?.defaultPricePkr ?? 0);
-  const priceUsd = s?.price_usd ?? 0;
-  const published = s ? Boolean(s.published) : Boolean(course?.defaultPricePkr);
-  return { ...t, jurisdiction, course, pricePkr, priceUsd, published, available: Boolean(course && published && pricePkr > 0) };
+  // Completely free courses (the Students section) cost nothing and are listed unless an admin unpublishes them.
+  const free = Boolean(course?.allFree);
+  const pricePkr = free ? 0 : s ? s.price_pkr : (course?.defaultPricePkr ?? 0);
+  const priceUsd = free ? 0 : (s?.price_usd ?? 0);
+  const published = s ? Boolean(s.published) : free || Boolean(course?.defaultPricePkr);
+  return { ...t, jurisdiction, course, pricePkr, priceUsd, published, available: Boolean(course && published && (pricePkr > 0 || free)) };
 }
 
 /** The general professional certifications (the original roadmap). */
@@ -110,20 +112,36 @@ export function freeCatalog(): CatalogEntry[] {
     .map((c) => entry({ slug: c.slug, title: c.title, category: c.category, color: c.quest.color, tagline: c.tagline }, null, settings));
 }
 
+/** The Students section: completely free courses (every stage, exam and certificate) for school and university students. */
+export function studentCatalog(): CatalogEntry[] {
+  const settings = settingsMap();
+  return [...courses().values()]
+    .filter((c) => c.section === "students" && !c.jurisdiction)
+    .sort((a, b) => STUDENT_ORDER.indexOf(a.slug) - STUDENT_ORDER.indexOf(b.slug) || a.title.localeCompare(b.title))
+    .map((c) => entry({ slug: c.slug, title: c.title, category: c.category, color: c.quest.color, tagline: c.tagline }, null, settings));
+}
+const STUDENT_ORDER = ["internship-ready", "interview-expert", "exam-topper", "successful-student"];
+
 export function catalogEntry(slug: string): CatalogEntry | null {
   return (
-    catalog().find((c) => c.slug === slug) ?? regulatoryCatalog().find((c) => c.slug === slug) ?? freeCatalog().find((c) => c.slug === slug) ?? null
+    catalog().find((c) => c.slug === slug) ??
+    regulatoryCatalog().find((c) => c.slug === slug) ??
+    freeCatalog().find((c) => c.slug === slug) ??
+    studentCatalog().find((c) => c.slug === slug) ??
+    null
   );
 }
 
 /** True for any certification slug (general, regulatory or Free & Premium). */
-export const isTopic = (slug: string) => TOPICS.some((t) => t.slug === slug) || Boolean(getCourse(slug)?.jurisdiction) || Boolean(getCourse(slug)?.freeStages);
+export const isTopic = (slug: string) =>
+  TOPICS.some((t) => t.slug === slug) || Boolean(getCourse(slug)?.jurisdiction) || Boolean(getCourse(slug)?.freeStages) || getCourse(slug)?.section === "students";
 
 /** Every certification (for admin pickers). */
 export const allTopics = (): { slug: string; title: string }[] => [
   ...TOPICS.map((t) => ({ slug: t.slug, title: t.title })),
   ...regulatoryCatalog().map((t) => ({ slug: t.slug, title: t.title })),
   ...freeCatalog().map((t) => ({ slug: t.slug, title: t.title })),
+  ...studentCatalog().map((t) => ({ slug: t.slug, title: t.title })),
 ];
 
 export function saveCourseSettings(slug: string, pricePkr: number, published: boolean, priceUsd = 0) {

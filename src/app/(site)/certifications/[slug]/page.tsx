@@ -37,6 +37,8 @@ export default async function CertificationPage({ params }: { params: Promise<{ 
   const flag = e.jurisdiction ? flagSvg(e.jurisdiction) : null;
   // Free & Premium courses: the Basic level is free (with a Certificate of Completion); Premium unlocks the rest.
   const fp = isFreePremium(e.course);
+  // Students section: completely free (every stage, the exam and both certificates).
+  const allFree = Boolean(e.course?.allFree);
   const freeCount = e.course ? freeStagesOf(e.course) : 1;
   const image = coverUrl(slug);
   const admin = hasAdminAccess(user);
@@ -120,7 +122,14 @@ export default async function CertificationPage({ params }: { params: Promise<{ 
             🏅
           </span>
           <p className="cert__badge-name">Badge: {c.quest.badge.name}</p>
-          {fp ? (
+          {allFree ? (
+            <>
+              <p className="cert__price">100% Free</p>
+              <p className="muted cert__price-note">
+                🎓 Students section: all {c.sessions.length} stages, the final exam and both certificates, free
+              </p>
+            </>
+          ) : fp ? (
             <>
               <p className="cert__price">Free</p>
               <p className="muted cert__price-note">
@@ -143,7 +152,15 @@ export default async function CertificationPage({ params }: { params: Promise<{ 
               </p>
             </>
           )}
-          {enrolled || team ? (
+          {allFree ? (
+            <>
+              <Link href={user ? `/learn/${slug}` : `/register?type=student&next=${encodeURIComponent(`/learn/${slug}`)}`} className="btn btn--primary cert__cta cert__free">
+                <span className="btn__label">{enrolled ? "Continue my quest" : "🎓 Start free now"}</span>
+                <span className="btn__arrow">→</span>
+              </Link>
+              <p className="cert__free-note">No payment, ever. Pass every stage for your Certificate of Completion, then the final exam for the verified certificate.</p>
+            </>
+          ) : enrolled || team ? (
             <Link href={`/learn/${slug}`} className="btn btn--primary cert__cta">
               <span className="btn__label">{enrolled ? "Continue my quest" : "⭐ Start: free for the Learning Impact Team"}</span>
               <span className="btn__arrow">→</span>
@@ -165,14 +182,18 @@ export default async function CertificationPage({ params }: { params: Promise<{ 
               </Link>
             </>
           )}
-          <Link
-            href={user ? `/checkout/${slug}?team=1` : `/login?type=company&next=${encodeURIComponent(`/checkout/${slug}?team=1`)}`}
-            className="btn btn--ghost cert__cta"
-          >
-            <span className="btn__label">Buy seats for my team</span>
-            <span className="btn__arrow">→</span>
-          </Link>
-          <p className="cert__pay muted">Pay by bank transfer, Easypaisa or JazzCash. Access within one working day.</p>
+          {!allFree && (
+            <>
+              <Link
+                href={user ? `/checkout/${slug}?team=1` : `/login?type=company&next=${encodeURIComponent(`/checkout/${slug}?team=1`)}`}
+                className="btn btn--ghost cert__cta"
+              >
+                <span className="btn__label">Buy seats for my team</span>
+                <span className="btn__arrow">→</span>
+              </Link>
+              <p className="cert__pay muted">Pay by bank transfer, Easypaisa or JazzCash. Access within one working day.</p>
+            </>
+          )}
           {admin && (
             <Link href={`/learn/${slug}`} className="role-switch cert__preview">
               👁️ Preview as admin
@@ -232,6 +253,7 @@ export default async function CertificationPage({ params }: { params: Promise<{ 
                 <div>
                   <span className="stage-row__stage">
                     {s.stage}
+                    {allFree && <span className="stage-tag stage-tag--free">🎁 Free</span>}
                     {fp && (i < freeCount ? <span className="stage-tag stage-tag--free">🎁 Free</span> : <span className="stage-tag stage-tag--premium">⭐ Premium</span>)}
                   </span>
                   <h3>{s.title}</h3>

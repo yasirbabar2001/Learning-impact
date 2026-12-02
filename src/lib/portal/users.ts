@@ -20,6 +20,9 @@ export type UserRow = {
   email_verified_at: string | null;
   is_admin: number;
   is_team: number;
+  is_student: number;
+  study_level: string;
+  study_program: string;
   xp: number;
   streak: number;
   created_at: string;
@@ -36,13 +39,13 @@ export function adminUsers(f: UserFilters = {}): (UserRow & { level: string; adm
   const args: string[] = [];
   const q = f.q?.trim();
   if (q) {
-    where.push("(u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.organisation LIKE ? OR c.name LIKE ?)");
-    args.push(...Array(5).fill(`%${q}%`));
+    where.push("(u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.organisation LIKE ? OR c.name LIKE ? OR u.study_program LIKE ?)");
+    args.push(...Array(6).fill(`%${q}%`));
   }
   if (f.type === "individual" || f.type === "company") {
     where.push("u.account_type = ?");
     args.push(f.type);
-  }
+  } else if (f.type === "student") where.push("u.is_student = 1");
   if (f.gender) {
     where.push(f.gender === "not set" ? "u.gender = ''" : "u.gender = ?");
     if (f.gender !== "not set") args.push(f.gender);
@@ -53,7 +56,7 @@ export function adminUsers(f: UserFilters = {}): (UserRow & { level: string; adm
   } else if (f.status === "unverified") where.push("u.email_verified_at IS NULL");
   const rows = all<UserRow>(
     `SELECT u.id, u.name, u.email, u.phone, u.gender, u.account_type, u.organisation, c.name AS company, c.status AS company_status,
-            u.designation, u.status, u.email_verified_at, u.is_admin, u.is_team, u.xp, u.streak, u.created_at, u.last_login_at,
+            u.designation, u.status, u.email_verified_at, u.is_admin, u.is_team, u.is_student, u.study_level, u.study_program, u.xp, u.streak, u.created_at, u.last_login_at,
             (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS enrolments,
             (SELECT COUNT(DISTINCT p.course_slug) FROM session_progress p WHERE p.user_id = u.id
                AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = u.id AND e.course_slug = p.course_slug)) AS free_stage,

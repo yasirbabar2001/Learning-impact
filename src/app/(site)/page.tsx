@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/Faq";
 import { FreeBanner } from "@/components/home/FreeBanner";
+import { StudentBanner } from "@/components/students/StudentBanner";
 import { AppBand } from "@/components/app/AppBand";
 import { HomePaths } from "@/components/home/HomePaths";
 import { HomeQuests } from "@/components/portal/HomeQuests";
@@ -92,6 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <Reveal delay={0.45} className="hero__sub">
           <p>{settings.heroSubtitle}</p>
         </Reveal>
+        <StudentBanner />
         <FreeBanner />
         <HomePaths programs={programs} />
         <Reveal delay={0.9} className="hero__trust">

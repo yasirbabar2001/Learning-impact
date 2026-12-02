@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { STUDY_LEVELS } from "../portal/students";
 import { passwordMatches } from "../auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -40,6 +41,13 @@ const individualSchema = z.object({
   terms,
 });
 
+const studentSchema = individualSchema.extend({
+  studyLevel: z.enum(STUDY_LEVELS, { message: "Choose your level of study." }),
+  studyProgram: z.string().trim().min(2, "Enter the degree or programme you are studying, e.g. BS Computer Science.").max(120),
+  organisation: z.string().trim().max(120),
+  designation: z.string().optional(),
+});
+
 const companySchema = z.object({
   company: z.string().trim().min(2, "Enter the company's registered name.").max(120),
   industry: z.string().trim().min(2, "Choose the company's industry.").max(80),
@@ -70,7 +78,8 @@ const companyNotice = async (company: string, contact: string, mail: string) => 
 export async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   if (await rateLimited("register", 10, 60 * 60_000)) return { message: "Too many sign-ups from your network. Please try again later.", values: keep(fd) };
   const isCompany = fd.get("type") === "company";
-  const parsed = (isCompany ? companySchema : individualSchema).safeParse(read(fd));
+  const isStudent = fd.get("type") === "student";
+  const parsed = (isCompany ? companySchema : isStudent ? studentSchema : individualSchema).safeParse(read(fd));
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: keep(fd) };
   const d = parsed.data;
   if (one("SELECT id FROM users WHERE email = ?", d.email)) return { errors: { email: "An account with this e-mail already exists. Log in instead." }, values: keep(fd) };
@@ -107,6 +116,23 @@ export async function register(_: AuthState, fd: FormData): Promise<AuthState> {
         companyId,
         now(),
       );
+    } else if (isStudent) {
+      const st = d as z.infer<typeof studentSchema>;
+      // Students are individual learners with their level of study and degree / programme (institution in organisation).
+      run(
+        `INSERT INTO users (id, email, name, password_hash, phone, gender, organisation, designation, account_type, is_student, study_level, study_program, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'Student', 'individual', 1, ?, ?, ?)`,
+        id,
+        d.email,
+        d.name,
+        hashed,
+        d.phone,
+        d.gender,
+        st.organisation,
+        st.studyLevel,
+        st.studyProgram,
+        now(),
+      );
     } else {
       run(
         "INSERT INTO users (id, email, name, password_hash, phone, gender, organisation, designation, account_type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'individual', ?)",
@@ -117,7 +143,7 @@ export async function register(_: AuthState, fd: FormData): Promise<AuthState> {
         d.phone,
         d.gender,
         d.organisation,
-        d.designation,
+        d.designation ?? "",
         now(),
       );
     }

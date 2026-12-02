@@ -290,4 +290,9 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE certificates_new RENAME TO certificates;
   CREATE INDEX certificates_user ON certificates(user_id);
   `,
+  /* 13: students: chosen at sign-up, with their level of study and the degree or programme they are doing */ `
+  ALTER TABLE users ADD COLUMN is_student INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE users ADD COLUMN study_level TEXT NOT NULL DEFAULT '';
+  ALTER TABLE users ADD COLUMN study_program TEXT NOT NULL DEFAULT '';
+  `,
 ];

@@ -35,7 +35,11 @@ export type Motif =
   | "property"
   | "presentation"
   | "calm"
-  | "attire";
+  | "attire"
+  | "internship"
+  | "interview"
+  | "exam"
+  | "balance";
 
 const BY_SLUG: Record<string, Motif> = {
   "advanced-leadership": "leadership",
@@ -63,6 +67,10 @@ const BY_SLUG: Record<string, Motif> = {
   "presentation-skills": "presentation",
   "composure-at-work": "calm",
   "professional-attire": "attire",
+  "internship-ready": "internship",
+  "interview-expert": "interview",
+  "exam-topper": "exam",
+  "successful-student": "balance",
   "workplace-english": "communication",
 };
 
@@ -461,6 +469,55 @@ function art(m: Motif, c: string): ReactNode {
           <path d="M150 120 l18 -36 l18 36 l-36 -22 h36 Z" fill="#ffd23f" />
         </>
       );
+    case "internship":
+      return (
+        <>
+          <rect x="-190" y="-70" width="300" height="210" rx="22" fill={c} stroke={W} strokeWidth="6" />
+          <path d="M-90 -70 V-110 a20 20 0 0 1 20 -20 H-10 a20 20 0 0 1 20 20 V-70" fill="none" stroke={W} strokeWidth="10" />
+          <path d="M-190 10 H110" stroke={W} strokeWidth="6" />
+          <rect x="-58" y="-6" width="36" height="32" rx="6" fill={W} />
+          <path d="M150 -150 L180 -88 L248 -80 L198 -34 L211 34 L150 0 L89 34 L102 -34 L52 -80 L120 -88 Z" fill="#fde047" stroke={W} strokeWidth="4" strokeLinejoin="round" />
+          <path d="M120 120 h120 M120 160 h90" stroke={W2} strokeWidth="10" strokeLinecap="round" />
+        </>
+      );
+    case "interview":
+      return (
+        <>
+          <circle cx="-120" cy="-70" r="46" fill={W} />
+          <path d="M-200 120 a80 90 0 0 1 160 0 Z" fill={c} stroke={W} strokeWidth="6" />
+          <circle cx="120" cy="-70" r="46" fill={W2} />
+          <path d="M40 120 a80 90 0 0 1 160 0 Z" fill={W3} stroke={W} strokeWidth="6" />
+          <path d="M-60 -170 h120 a22 22 0 0 1 22 22 v40 a22 22 0 0 1 -22 22 h-70 l-30 26 v-26 h-20 a22 22 0 0 1 -22 -22 v-40 a22 22 0 0 1 22 -22 Z" fill="#fde047" />
+          <path d="M-36 -136 h72 M-36 -114 h50" stroke="#0b1b3f" strokeWidth="8" strokeLinecap="round" />
+          <rect x="-230" y="150" width="460" height="16" rx="8" fill={W2} />
+        </>
+      );
+    case "exam":
+      return (
+        <>
+          <rect x="-170" y="-180" width="260" height="340" rx="18" fill={W} stroke={W} strokeWidth="4" />
+          <path d="M-130 -120 h170 M-130 -80 h140 M-130 -40 h170 M-130 0 h110" stroke="rgba(11,27,63,0.25)" strokeWidth="10" strokeLinecap="round" />
+          <circle cx="40" cy="90" r="58" fill="none" stroke="#e11d48" strokeWidth="8" />
+          <text x="2" y="112" fontSize="58" fontWeight="900" fill="#e11d48" fontFamily="system-ui, sans-serif">A+</text>
+          <path d="M140 160 L230 -40 L262 -26 L172 174 Z" fill="#fde047" stroke={W} strokeWidth="4" />
+          <path d="M140 160 L136 196 L172 174 Z" fill={c} />
+        </>
+      );
+    case "balance":
+      return (
+        <>
+          <path d="M0 -170 V150 M-90 160 h180" stroke={W} strokeWidth="12" strokeLinecap="round" />
+          <path d="M-190 -110 H190" stroke={W} strokeWidth="10" strokeLinecap="round" />
+          <circle cx="0" cy="-170" r="16" fill="#fde047" />
+          <path d="M-190 -110 L-240 10 H-140 Z M190 -110 L140 10 H240 Z" fill="none" stroke={W2} strokeWidth="4" />
+          <path d="M-250 10 a60 30 0 0 0 120 0 Z" fill={c} stroke={W} strokeWidth="5" />
+          <path d="M130 10 a60 30 0 0 0 120 0 Z" fill={c} stroke={W} strokeWidth="5" />
+          <rect x="-222" y="-38" width="64" height="44" rx="6" fill={W} />
+          <path d="M-212 -26 h44 M-212 -12 h34" stroke={c} strokeWidth="5" />
+          <circle cx="190" cy="-18" r="26" fill="#fde047" />
+          <path d="M190 -32 v14 l10 8" stroke="#0b1b3f" strokeWidth="5" strokeLinecap="round" fill="none" />
+        </>
+      );
     case "privacy":
       return (
         <>
@@ -499,6 +556,10 @@ const LAYOUT: Record<Motif, Layout> = {
   presentation: "board",
   calm: "board",
   attire: "board",
+  internship: "desk",
+  interview: "board",
+  exam: "desk",
+  balance: "board",
   office: "desk",
   fx: "desk",
   procurement: "desk",

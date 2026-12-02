@@ -29,7 +29,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           🎁 <strong>{referrer.name.split(" ")[0]}</strong> invited you. Verify your e-mail and you both earn XP: {REFERRAL_XP.welcome} XP welcome bonus for you!
         </p>
       )}
-      <RegisterForm next={next} refCode={ref?.slice(0, 12)} email={email?.slice(0, 160)} initialType={type === "company" ? "company" : "individual"} />
+      <RegisterForm next={next} refCode={ref?.slice(0, 12)} email={email?.slice(0, 160)} initialType={type === "company" ? "company" : type === "student" ? "student" : "individual"} />
       <p className="auth__switch">
         Already have an account?{" "}
         <Link href={`/login${q}`} className="inline-link">

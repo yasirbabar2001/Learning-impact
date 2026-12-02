@@ -1,6 +1,7 @@
 "use client";
 
 import { GENDERS } from "@/lib/portal/genders";
+import { STUDY_LEVELS } from "@/lib/portal/students";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -66,7 +67,7 @@ function Submit({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-export type AccountType = "individual" | "company";
+export type AccountType = "individual" | "company" | "student";
 
 /** Gender as three pill-shaped radio options (a real radio group, so it works with keyboards and forms). */
 export function GenderField({ value, error }: { value?: string; error?: string }) {
@@ -89,9 +90,11 @@ export function GenderField({ value, error }: { value?: string; error?: string }
 }
 
 /** "Individual or company?" switch shown before logging in or signing up. */
-export function TypeSwitch({ value, onChange }: { value: AccountType; onChange: (t: AccountType) => void }) {
+export function TypeSwitch({ value, onChange, student = false }: { value: AccountType; onChange: (t: AccountType) => void; student?: boolean }) {
   const opts: { v: AccountType; icon: string; label: string; note: string }[] = [
     { v: "individual", icon: "🧑‍💼", label: "Individual", note: "Learn and get certified" },
+    // Sign-up only: students log in as individuals.
+    ...(student ? [{ v: "student" as AccountType, icon: "🎓", label: "Student", note: "Free student trainings" }] : []),
     { v: "company", icon: "🏢", label: "Company", note: "Buy seats, manage a team" },
   ];
   return (
@@ -146,7 +149,7 @@ export function RegisterForm({ next, email, initialType = "individual", refCode 
   return (
     <form action={action} className="auth__form">
       <p className="auth__ask">I am signing up as</p>
-      <TypeSwitch value={type} onChange={setType} />
+      <TypeSwitch value={type} onChange={setType} student />
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="next" value={next ?? ""} />
       <input type="hidden" name="ref" value={refCode ?? ""} />
@@ -212,10 +215,42 @@ export function RegisterForm({ next, email, initialType = "individual", refCode 
         <>
           <Field label="Full name (as it should appear on certificates)" name="name" required autoComplete="name" error={e.name} defaultValue={v.name} />
           <Field label="E-mail" name="email" type="email" required autoComplete="email" error={e.email} defaultValue={v.email ?? email} hint="We send a verification code here" />
-          <div className="grid-2">
-            <Field label="Organisation" name="organisation" autoComplete="organization" error={e.organisation} defaultValue={v.organisation} />
-            <Field label="Designation" name="designation" autoComplete="organization-title" error={e.designation} defaultValue={v.designation} />
-          </div>
+          {type === "student" ? (
+            <>
+              <p className="auth__note auth__note--student">🎓 Student trainings are 100% free: internships, interviews, exams and study balance, with certificates.</p>
+              <label className={`field field--select ${e.studyLevel ? "has-error" : ""}`}>
+                <select name="studyLevel" required defaultValue={v.studyLevel ?? ""}>
+                  <option value="" disabled>
+                    Choose your level
+                  </option>
+                  {STUDY_LEVELS.map((x) => (
+                    <option key={x} value={x}>
+                      {x}
+                    </option>
+                  ))}
+                </select>
+                <span className="field__label">
+                  Level of study<i aria-hidden="true"> *</i>
+                </span>
+                <span className="field__glow" aria-hidden="true" />
+                {e.studyLevel && <span className="field__error">{e.studyLevel}</span>}
+              </label>
+              <Field
+                label="Degree / programme you are studying"
+                name="studyProgram"
+                required
+                error={e.studyProgram}
+                defaultValue={v.studyProgram}
+                hint="e.g. BS Computer Science, BBA, FSc Pre-Medical, MBBS, A-Levels"
+              />
+              <Field label="School / college / university" name="organisation" autoComplete="organization" error={e.organisation} defaultValue={v.organisation} />
+            </>
+          ) : (
+            <div className="grid-2">
+              <Field label="Organisation" name="organisation" autoComplete="organization" error={e.organisation} defaultValue={v.organisation} />
+              <Field label="Designation" name="designation" autoComplete="organization-title" error={e.designation} defaultValue={v.designation} />
+            </div>
+          )}
           <Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" error={e.phone} defaultValue={v.phone} hint="With country code, e.g. +92 300 1234567" />
           <GenderField value={v.gender} error={e.gender} />
         </>

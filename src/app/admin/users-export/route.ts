@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const users = adminUsers({ q: p.get("q") ?? "", type: p.get("type") ?? "", gender: p.get("gender") ?? "", status: p.get("status") ?? "" });
   const d = (iso: string | null) => (iso ? new Date(iso) : null);
   const header = [
-    "Name", "E-mail", "Mobile", "Gender", "Account type", "Organisation / company", "Company approval", "Designation", "Status",
+    "Name", "E-mail", "Mobile", "Gender", "Account type", "Level of study", "Degree / programme", "Organisation / company", "Company approval", "Designation", "Status",
     "E-mail verified", "Admin", "Enrolments", "Courses on free stage", "Certificates", "XP", "Level", "Streak (days)", "Friends referred", "Joined", "Last login",
   ];
   const rows = users.map((u) => [
@@ -19,7 +19,9 @@ export async function GET(req: Request) {
     u.email,
     u.phone,
     u.gender,
-    u.account_type === "company" ? "Company" : "Individual",
+    u.account_type === "company" ? "Company" : u.is_student ? "Student" : "Individual",
+    u.study_level,
+    u.study_program,
     u.company ?? u.organisation,
     u.company_status ?? "",
     u.designation,

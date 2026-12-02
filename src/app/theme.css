@@ -90,3 +90,51 @@ html { background: var(--bg); }
 .pnav__inner .pnav__link.is-active, .pnav__inner .pnav__link[aria-current="page"] { background: rgba(255, 255, 255, 0.14) !important; color: #fff !important; }
 .pnav__inner .pnav__link.is-active *, .pnav__inner .pnav__link[aria-current="page"] * { color: #fff !important; }
 .pnav__inner .pnav__pill { background: rgba(255, 255, 255, 0.14) !important; }
+
+/* ---------- Students section: bold yellow highlighter on navy ---------- */
+.sribbon { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 16px; background: #fde047; color: #0b1b3f; font-size: 14.5px; line-height: 1.3; text-align: center; }
+.sribbon:hover { background: #facc15; }
+.sribbon__badge { padding: 3px 10px; border-radius: 999px; background: #0b1b3f; color: #fde047; font-weight: 900; font-size: 12.5px; letter-spacing: 0.06em; }
+.sribbon__text b { font-weight: 900; }
+.sribbon__go { font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .sribbon { font-size: 13px; gap: 6px 8px; padding: 7px 10px; }
+  .sribbon__list { display: none; }
+}
+
+.sband { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px 32px; align-items: center; width: 100%; margin: 6px 0 22px; padding: clamp(22px, 3.5vw, 36px); border-radius: 28px; background: radial-gradient(60% 80% at 100% 0%, rgba(253, 224, 71, 0.18), transparent 60%), linear-gradient(135deg, #0b1b3f, #1e3a8a 55%, #4338ca); color: #fff; text-align: left; box-shadow: 0 24px 60px -24px rgba(30, 58, 138, 0.65); border: 3px solid #fde047; }
+.sband__eyebrow { margin: 0 0 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #fde047; }
+.sband__title { margin: 0; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -0.02em; color: #fff; }
+.sband__title mark { background: #fde047; color: #0b1b3f; padding: 0 10px; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sband__sub { margin: 14px 0 20px; font-size: 16.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.88); }
+.sband__sub b { color: #fff; }
+.sband__cta { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; background: #fde047; color: #0b1b3f; font-weight: 900; font-size: 16.5px; box-shadow: 0 12px 30px -10px rgba(253, 224, 71, 0.8); }
+.sband__cta:hover { background: #facc15; transform: translateY(-1px); }
+.sband__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sband__item { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; }
+.sband__item:hover { background: rgba(255, 255, 255, 0.18); }
+.sband__item b { display: block; font-size: 16px; color: #fff; }
+.sband__item small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, 0.75); line-height: 1.35; }
+.sband__icon { flex: none; font-size: 30px; }
+.sband__item > span:nth-child(2) { flex: 1; min-width: 0; }
+.sband__free { flex: none; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #fde047; color: #0b1b3f; font-weight: 900; font-size: 11px; letter-spacing: 0.05em; }
+@media (max-width: 960px) {
+  .sband { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .sband__list { grid-template-columns: 1fr; }
+}
+
+.student-tag { background: #fde047 !important; color: #0b1b3f !important; font-weight: 900; border-color: transparent !important; }
+.cert-card--student { border: 2px solid #facc15 !important; }
+
+/* The app card sits below the header, which now has the Students ribbon above it. */
+.appcard { top: 150px; }
+@media (max-width: 760px) { .appcard { top: 150px; } }
+
+/* Sign-up: Individual / Student / Company */
+.type-switch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.auth__note--student { background: #fef9c3; border: 1px solid #fde047; color: #0b1b3f; border-radius: 14px; padding: 10px 14px; font-weight: 600; }
+@media (max-width: 520px) {
+  .type-switch { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
+}
