@@ -956,9 +956,9 @@ test("students sign up as Student with their degree, and the Students section is
   test.skip(!course, "no Students course in content/courses");
   const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.8.6.6" } })).newPage();
 
-  // Highlighted at the top of every page and of the home page.
+  // Highlighted at the top of the home page.
   await page.goto("/");
-  await expect(page.locator(".sribbon")).toContainText("100% FREE");
+  await expect(page.locator(".sribbon")).toHaveCount(0);
   await expect(page.locator(".sband")).toBeInViewport();
   await page.locator(".sband").getByRole("link", { name: /Start free as a student/ }).click();
   await expect(page).toHaveURL(/view=students/);

@@ -92,16 +92,6 @@ html { background: var(--bg); }
 .pnav__inner .pnav__pill { background: rgba(255, 255, 255, 0.14) !important; }
 
 /* ---------- Students section: bold yellow highlighter on navy ---------- */
-.sribbon { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 16px; background: #fde047; color: #0b1b3f; font-size: 14.5px; line-height: 1.3; text-align: center; }
-.sribbon:hover { background: #facc15; }
-.sribbon__badge { padding: 3px 10px; border-radius: 999px; background: #0b1b3f; color: #fde047; font-weight: 900; font-size: 12.5px; letter-spacing: 0.06em; }
-.sribbon__text b { font-weight: 900; }
-.sribbon__go { font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 760px) {
-  .sribbon { font-size: 13px; gap: 6px 8px; padding: 7px 10px; }
-  .sribbon__list { display: none; }
-}
-
 .sband { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px 32px; align-items: center; width: 100%; margin: 6px 0 22px; padding: clamp(22px, 3.5vw, 36px); border-radius: 28px; background: radial-gradient(60% 80% at 100% 0%, rgba(253, 224, 71, 0.18), transparent 60%), linear-gradient(135deg, #0b1b3f, #1e3a8a 55%, #4338ca); color: #fff; text-align: left; box-shadow: 0 24px 60px -24px rgba(30, 58, 138, 0.65); border: 3px solid #fde047; }
 .sband__eyebrow { margin: 0 0 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #fde047; }
 .sband__title { margin: 0; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -0.02em; color: #fff; }
@@ -127,10 +117,6 @@ html { background: var(--bg); }
 
 .student-tag { background: #fde047 !important; color: #0b1b3f !important; font-weight: 900; border-color: transparent !important; }
 .cert-card--student { border: 2px solid #facc15 !important; }
-
-/* The app card sits below the header, which now has the Students ribbon above it. */
-.appcard { top: 150px; }
-@media (max-width: 760px) { .appcard { top: 150px; } }
 
 /* Sign-up: Individual / Student / Company */
 .type-switch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
