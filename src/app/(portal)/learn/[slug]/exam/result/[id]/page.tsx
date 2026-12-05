@@ -27,7 +27,12 @@ export default async function ExamResult({ params }: { params: Promise<{ slug: s
   return (
     <div className="container boss" style={{ ["--c" as string]: course.quest.color }}>
       {passed && cert ? (
-        <Success title="Final boss defeated! You are certified." referenceLabel="Certificate code" actions={[{ href: `/learn/${slug}`, label: "Quest map" }, { href: "/learn/certificates", label: "Get my certificate", primary: true }]} reference={cert.code} body={`You scored ${attempt.percent}% (${attempt.correct}/${attempt.total}). Your ${course.quest.badge.name} badge and certificate are ready.`} />
+        <>
+          <Success title="Final boss defeated! You are certified." referenceLabel="Certificate code" actions={[{ href: `/learn/${slug}`, label: "Quest map" }]} reference={cert.code} body={`You scored ${attempt.percent}% (${attempt.correct}/${attempt.total}). Your ${course.quest.badge.name} badge and verified certificate are ready: download it and add it to LinkedIn now.`} />
+          <Reveal className="boss__cert">
+            <CertActions cert={cert} course={course.title} />
+          </Reveal>
+        </>
       ) : (
         <Reveal className="boss__card glass">
           <Ring percent={attempt.percent ?? 0} size={120} stroke={10} color={passed ? "#2ee59d" : "#ff4d6d"} />

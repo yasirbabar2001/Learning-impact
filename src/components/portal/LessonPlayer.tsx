@@ -618,7 +618,7 @@ export function LessonPlayer(p: Props) {
             if (r.failed) return;
             quizSoFar.current = { passed: quizSoFar.current.passed || r.passed, best: Math.max(quizSoFar.current.best, r.score) };
             gain(r.xp);
-            if (r.passed) setCelebrate((c) => (c?.kind === "stage" ? { ...c, confirmed: true } : { kind: "stage", xp: r.xp, xpBefore: p.xp + earned, result: r, confirmed: true }));
+            if (r.passed) setCelebrate((c) => (c?.kind === "stage" ? { ...c, result: { ...c.result!, certificate: r.certificate }, confirmed: true } : { kind: "stage", xp: r.xp, xpBefore: p.xp + earned, result: r, confirmed: true }));
             else react("sad", "So close! Review and try again.", 4000);
           }}
         />
@@ -652,8 +652,8 @@ export function LessonPlayer(p: Props) {
       )}
       {celebrate?.kind === "stage" && celebrate.result && (
         <Celebration
-          icon={celebrate.result.score === celebrate.result.total ? "💎" : "🏆"}
-          title={celebrate.result.score === celebrate.result.total ? "Perfect score! Stage cleared!" : "Stage cleared!"}
+          icon={celebrate.result.certificate ? "🎓" : celebrate.result.score === celebrate.result.total ? "💎" : "🏆"}
+          title={celebrate.result.certificate ? "Stage cleared! Your certificate is ready." : celebrate.result.score === celebrate.result.total ? "Perfect score! Stage cleared!" : "Stage cleared!"}
           subtitle={`${p.stage}: ${celebrate.result.score}/${celebrate.result.total} on the stage test.${
             p.unlock
               ? ` ${p.paidStage ? "Well done!" : "Your free stage is done!"} Unlock the remaining ${p.unlock.stages} stage(s), the final exam and your certificate${p.unlock.stagePrice ? `, or just the next stage for ${p.unlock.stagePrice},` : ""} to keep going. Your progress is saved.`
@@ -667,6 +667,12 @@ export function LessonPlayer(p: Props) {
           xpGained={celebrate.xp}
           share={{ text: `I just cleared “${p.stage}” in the ${p.courseTitle} certification quest on Learning Impact! 🏆`, url: p.shareUrl }}
           actions={[
+            ...(celebrate.result.certificate
+              ? [
+                  { label: `⬇ Download your ${celebrate.result.certificate.label}`, href: `/api/certificates/${celebrate.result.certificate.code}`, primary: true, external: true },
+                  { label: "in  Add to LinkedIn profile", href: celebrate.result.certificate.linkedin, external: true, className: "cert-actions__li" },
+                ]
+              : []),
             ...(p.unlock ? [{ label: `Unlock the full certification · ${p.unlock.price}`, href: p.unlock.href, primary: true, pending: !celebrate.confirmed }] : []),
             ...(p.unlock?.stagePrice ? [{ label: `Unlock stage ${p.unlock.stageNumber} only · ${p.unlock.stagePrice}`, href: p.unlock.href, pending: !celebrate.confirmed }] : []),
             ...(p.nextHref || p.examHref ? [{ label: p.nextHref ? "Next stage" : "Face the final boss", href: (p.nextHref || p.examHref)!, primary: true, pending: !celebrate.confirmed }] : []),

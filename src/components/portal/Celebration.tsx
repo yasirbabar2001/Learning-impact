@@ -20,7 +20,7 @@ const PIECES = Array.from({ length: 56 }, (_, i) => ({
   w: 7 + rand(i, 5) * 9,
 }));
 
-export type CelebrationAction = { label: string; href?: string; onClick?: () => void; primary?: boolean; pending?: boolean };
+export type CelebrationAction = { label: string; href?: string; onClick?: () => void; primary?: boolean; pending?: boolean; external?: boolean; className?: string };
 
 /**
  * Full-screen reward moment: confetti, a big icon, XP counting up and the level bar filling.
@@ -109,6 +109,10 @@ export function Celebration({
               <button key={a.label} className={`btn ${a.primary ? "btn--primary" : "btn--ghost"}`} disabled>
                 <span className="btn__label">Saving…</span>
               </button>
+            ) : a.href && a.external ? (
+              <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" className={`btn ${a.primary ? "btn--primary" : "btn--ghost"} ${a.className ?? ""}`}>
+                <span className="btn__label">{a.label}</span>
+              </a>
             ) : a.href ? (
               <Link key={a.label} href={a.href} className={`btn ${a.primary ? "btn--primary" : "btn--ghost"}`}>
                 <span className="btn__label">{a.label}</span>

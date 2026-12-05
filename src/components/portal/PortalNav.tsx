@@ -29,6 +29,7 @@ export function PortalNav({ user }: { user: NavUser | null }) {
   }, [menu]);
 
   const links = [
+    { href: "/", label: "🏠 Home", exact: true },
     { href: "/learn", label: "My quests", exact: true },
     { href: "/certifications", label: "Catalogue" },
     { href: "/learn/leaderboard", label: "Leaderboard" },

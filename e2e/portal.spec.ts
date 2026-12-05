@@ -925,7 +925,14 @@ test("passing every stage issues a Certificate of Completion at once; admins fol
   for (const s of course.sessions) {
     expect((await page.request.post(`/api/learn/${course.slug}/${s.id}`, { data: { event: "complete" } })).status()).toBe(200);
     const res = await page.request.post(`/api/scorm/${course.slug}/${s.id}`, { data: { responses: s.quiz.map((q) => q.answer) } });
-    expect((await res.json()).passed).toBe(true);
+    const body = await res.json();
+    expect(body.passed).toBe(true);
+    // Passing the final stage hands back the certificate at once, ready to download and add to LinkedIn.
+    if (s === course.sessions.at(-1)) {
+      expect(body.certificate.code).toBeTruthy();
+      expect(body.certificate.linkedin).toContain("linkedin.com");
+      expect((await page.request.get(`/api/certificates/${body.certificate.code}`)).headers()["content-type"]).toBe("application/pdf");
+    }
   }
 
   // Issued straight away, no approval and no exam needed.
@@ -1333,4 +1340,12 @@ test("free engagement: daily challenge, career assessment, 30-day challenge with
   await expect(admin.locator(".kpi", { hasText: "Completed all 30 days" }).locator(".kpi__value")).not.toHaveText("0");
   await expect(admin.locator(".kpi", { hasText: "Registrations" })).toBeVisible();
   await expect(admin.locator("body")).toContainText("Where learners share");
+});
+
+test("the learner menu has a Home button back to the website", async ({ page }) => {
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.6.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
+  await signUpIndividual(page, "Home Tester", `home${Date.now()}@example.com`);
+  await page.locator(".pnav").getByRole("link", { name: /Home/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".hero")).toBeVisible();
 });

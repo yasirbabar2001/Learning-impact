@@ -29,6 +29,10 @@ export default async function CertificatesPage() {
         <div className="empty glass">
           <h3>No certificates yet</h3>
           <p className="muted">Pass every stage test of a course to receive your Certificate of Completion straight away. Pass the final exam as well for the verified certificate.</p>
+          <p className="muted">
+            Certificates appear here automatically the moment you pass. Passed but nothing here? Make sure you are logged in with the same e-mail you
+            used for the course: you are signed in as <b>{user.email}</b>.
+          </p>
           <Link href="/learn" className="btn btn--primary">
             <span className="btn__label">Back to my quests</span>
             <span className="btn__arrow">→</span>

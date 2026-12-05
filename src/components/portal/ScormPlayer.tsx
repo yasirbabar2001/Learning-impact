@@ -4,7 +4,15 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-export type ScormResult = { score: number; total: number; passed: boolean; xp: number; failed?: boolean };
+export type ScormResult = {
+  score: number;
+  total: number;
+  passed: boolean;
+  xp: number;
+  failed?: boolean;
+  /** The Certificate of Completion this pass earned (issued automatically), ready to download and add to LinkedIn. */
+  certificate?: { code: string; label: string; linkedin: string } | null;
+};
 type Result = ScormResult;
 
 /**
