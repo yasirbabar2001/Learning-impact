@@ -9,7 +9,7 @@ import { levelFor } from "@/lib/portal/levels";
 import { Logo } from "../Logo";
 import { BrandTagline } from "@/components/BrandTagline";
 
-type NavUser = { name: string; xp: number; streak: number; level: number; levelName: string; progress: number; manager: boolean; admin: boolean; team?: boolean };
+type NavUser = { name: string; xp: number; streak: number; level: number; levelName: string; progress: number; manager: boolean; admin: boolean; team?: boolean; company?: { href: string; label: string } | null };
 
 export function PortalNav({ user }: { user: NavUser | null }) {
   const path = usePathname();
@@ -33,7 +33,7 @@ export function PortalNav({ user }: { user: NavUser | null }) {
     { href: "/certifications", label: "Catalogue" },
     { href: "/learn/leaderboard", label: "Leaderboard" },
     { href: "/learn/certificates", label: "Certificates" },
-    ...(user?.manager ? [{ href: "/company", label: "My team" }] : []),
+    ...(user?.company ? [{ href: user.company.href, label: user.company.label }] : user?.manager ? [{ href: "/company", label: "My team" }] : []),
   ];
   // XP earned on this page is announced by the lesson player ("li:xp") so the header updates instantly,
   // without reloading the page from the server. A fresh server value resets it.

@@ -4,6 +4,7 @@ import { LiveChat } from "@/components/LiveChat";
 import { PortalNav } from "@/components/portal/PortalNav";
 import { currentUser, hasAdminAccess, isTeamMember } from "@/lib/portal/auth";
 import { levelFor } from "@/lib/portal/game";
+import { lmsAccessFor, lmsHome } from "@/lib/portal/lms";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const level = user ? levelFor(user.xp) : null;
+  const lms = user ? lmsAccessFor(user) : null;
   return (
     <>
       <PortalNav
@@ -24,6 +26,7 @@ export default async function PortalLayout({ children }: { children: React.React
                 levelName: level.name,
                 progress: level.progress,
                 manager: user.company_role === "manager",
+                company: lms && lms.role !== "employee" ? { href: lmsHome(lms.role), label: lms.role === "trainer" ? "Trainer desk" : "Company dashboard" } : null,
                 admin: hasAdminAccess(user),
                 team: isTeamMember(user),
               }

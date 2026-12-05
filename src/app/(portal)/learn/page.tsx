@@ -13,6 +13,8 @@ import { InvitePanel } from "@/components/portal/InvitePanel";
 import { BADGES, levelFor, LEVELS, recentXp, userBadges, weeklyRank } from "@/lib/portal/game";
 import { REFERRAL_XP, refCodeFor, referralStats } from "@/lib/portal/referrals";
 import { SITE_URL } from "@/lib/site";
+import { MyTraining } from "@/components/lms/MyTraining";
+import { syncMemberAssignments } from "@/lib/portal/lms";
 import { courseProgress, enrollmentsOf, progressMap, syncCertificates, trialsOf } from "@/lib/portal/learning";
 
 export const metadata: Metadata = { title: "My quests" };
@@ -28,6 +30,7 @@ const ago = (iso: string) => {
 
 export default async function Dashboard() {
   const user = await requireUser("/learn");
+  syncMemberAssignments(user); // company training: enrol in assigned free courses, accept company seats
   syncCertificates(user); // issue any Certificate of Completion already earned
   const currency = await viewerCurrency(user);
   const level = levelFor(user.xp);
@@ -99,6 +102,7 @@ export default async function Dashboard() {
           </ol>
         </Reveal>
       </section>
+      <MyTraining user={user} />
 
       {streakAtRisk && (
         <Reveal className="notice glass streak-alert">

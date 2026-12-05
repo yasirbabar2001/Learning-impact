@@ -10,6 +10,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./portal.css";
 import "./theme.css";
+import "./lms.css";
 
 const display = Outfit({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });

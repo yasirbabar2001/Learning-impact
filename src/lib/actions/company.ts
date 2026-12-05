@@ -8,6 +8,8 @@ import { currentUser, requireCompanyManager } from "../portal/auth";
 import { acceptInvitation, companyById, createInvitation, invitationByToken, revokeInvitation, seatsFree } from "../portal/commerce";
 import { button, esc, mailConfigured, sendMail } from "../portal/mail";
 import { SITE_URL } from "../site";
+import { one } from "../db";
+import { upsertMember } from "../portal/lms";
 
 export type InviteState = { ok?: boolean; message?: string; links?: { email: string; url: string }[]; emails?: string };
 
@@ -37,6 +39,9 @@ export async function inviteEmployees(_: InviteState, fd: FormData): Promise<Inv
       skipped.push(email);
       continue;
     }
+    // Invited people join the company's employee roster too (name from the e-mail until they register).
+    if (!one("SELECT 1 FROM company_members WHERE company_id = ? AND email = ?", manager.company_id, email))
+      upsertMember(manager.company_id, { email, name: email.split("@")[0].replace(/[._-]+/g, " ") }, manager.id);
     const url = `${SITE_URL}/invite/${token}`;
     links.push({ email, url });
     void sendMail(

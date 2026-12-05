@@ -170,7 +170,8 @@ test("company verifies its e-mail, waits for approval, then manages its team", a
   await expect(admin.locator(".order-admin", { hasText: "Test Bank Limited" })).toHaveCount(0);
 
   await page.goto("/company");
-  await expect(page.getByRole("heading", { name: "Test Bank Limited" })).toBeVisible();
+  await expect(page.locator(".lmsnav__company")).toHaveText("Test Bank Limited");
+  await expect(page.getByRole("heading", { name: "Workforce learning" })).toBeVisible();
 
   // Password reset by e-mailed code.
   await page.context().clearCookies();
@@ -1061,4 +1062,158 @@ test("passing the final exam gives a downloadable verified certificate with an A
   await page.goto(`/learn/${course.slug}`);
   await expect(page.locator(".cert-ready")).toContainText("Your verified certificate is ready");
   await expect(page.locator(".cert-ready").getByRole("link", { name: /Add to LinkedIn profile/ })).toBeVisible();
+});
+
+test("corporate LMS: bulk upload, departments, assignment, pre/post checks, attendance, roles and reports", async ({ browser }) => {
+  test.setTimeout(300000);
+  const stamp = Date.now();
+  const course = JSON.parse(readFileSync(path.join(process.cwd(), "content/courses/interview-expert.json"), "utf8")) as {
+    slug: string;
+    title: string;
+    sessions: { id: string; quiz: { answer: number }[] }[];
+    exam: { bank: { question: string; options: string[]; answer: number }[] };
+  };
+  const ctx = (ip: string) => browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": ip } });
+
+  // People who will be on the roster sign up as individuals first (one of them only after the upload).
+  const empEmail = `emp${stamp}@lmsco.pk`;
+  const trainerEmail = `trainer${stamp}@lmsco.pk`;
+  const hrEmail = `hrm${stamp}@lmsco.pk`;
+  const emp = await (await ctx("10.7.1.1")).newPage();
+  await signUpIndividual(emp, "Ali Employee", empEmail);
+  const trainer = await (await ctx("10.7.1.2")).newPage();
+  await signUpIndividual(trainer, "Tariq Trainer", trainerEmail);
+
+  // The company registers and is approved.
+  const boss = await (await ctx("10.7.1.3")).newPage();
+  const bossEmail = `boss${stamp}@lmsco.pk`;
+  await boss.goto("/register?type=company");
+  await boss.getByLabel(/Registered company name/).fill(`LMS Co ${stamp}`);
+  await boss.locator("select[name=industry]").selectOption("Commercial Banking");
+  await boss.locator("select[name=employees]").selectOption("201–500");
+  await boss.getByLabel(/^City/).fill("Lahore");
+  await boss.getByLabel(/Full name/).fill("Bushra Boss");
+  await boss.getByLabel(/^Designation/).fill("CEO");
+  await boss.getByLabel(/Work e-mail/).fill(bossEmail);
+  await fillMobileAndGender(boss);
+  await boss.locator("input[name=password]").fill("password123");
+  await boss.locator("input[name=terms]").check();
+  await boss.getByRole("button", { name: /Register my company/ }).click();
+  await typeCode(boss, await codeFor(bossEmail));
+  await boss.getByRole("button", { name: "Verify" }).click();
+  await expect(boss).toHaveURL(/\/company\/pending/);
+  const admin = await adminPage(browser);
+  await admin.goto("/admin/companies");
+  await admin.locator(".order-admin", { hasText: `LMS Co ${stamp}` }).getByRole("button", { name: "Approve company" }).click();
+
+  // Company Admin dashboard with its tabs.
+  await boss.goto("/company");
+  await expect(boss.getByRole("heading", { name: "Workforce learning" })).toBeVisible();
+  await expect(boss.locator(".lmsnav__role")).toHaveText("Company Admin");
+
+  // Bulk registration from a spreadsheet (CSV here; .xlsx works the same).
+  await boss.goto("/company/employees");
+  const tpl = await boss.request.get("/company/employees/template");
+  expect(tpl.headers()["content-type"]).toContain("spreadsheetml");
+  const csv = ["Name,Email,Employee ID,Department,Job title,Role,New hire", `Ali Employee,${empEmail},E-1,Sales,Officer,Employee,Yes`, `Tariq Trainer,${trainerEmail},E-2,Learning,Trainer,Trainer,No`, `Huma HR,${hrEmail},E-3,Human Resources,HRBP,HR,No`, "Bad Row,not-an-email,,,,,"].join("\n");
+  await boss.locator("input[name=file]").setInputFiles({ name: "employees.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await boss.getByRole("button", { name: "Upload employees" }).click();
+  await expect(boss.locator(".lms-form__msg").first()).toContainText("3 employee(s) added");
+  await expect(boss.locator(".lms-form__errors")).toContainText("not a valid e-mail");
+  await boss.reload();
+  await expect(boss.locator(".emp-table")).toContainText("Ali Employee");
+  await expect(boss.locator(".dept__rename input[value='Sales']")).toBeVisible();
+
+  // An onboarding path for new hires, then a mandatory assignment for the whole Sales department (already overdue).
+  await boss.goto("/company/paths");
+  await boss.getByLabel(/^Name/).fill("New Hire Onboarding");
+  await boss.locator("label.chip-check", { hasText: course.title }).click();
+  await boss.getByRole("button", { name: "Create path" }).click();
+  await expect(boss.locator(".lms-form__msg")).toContainText("created");
+  await boss.reload();
+  await expect(boss.locator(".path-card")).toContainText("New Hire Onboarding");
+
+  await boss.goto("/company/assign");
+  await boss.locator("select[name=slug]").selectOption(course.slug);
+  await boss.locator("input[name=due]").fill("2020-01-01");
+  await boss.locator(".picker__quick label", { hasText: "Sales" }).click();
+  await boss.getByRole("button", { name: "Assign training" }).click();
+  await expect(boss.locator(".lms-form__msg")).toContainText("1 assignment(s) saved: 1 ready to start");
+  await boss.goto("/company/assign?status=overdue");
+  await expect(boss.locator("tbody tr", { hasText: "Ali Employee" })).toContainText("Overdue");
+
+  // A live session with the trainer, for the Sales department.
+  await boss.goto("/company/sessions");
+  await boss.getByLabel(/^Title/).fill("Interview skills workshop");
+  await boss.locator("select[name=slug]").selectOption(course.slug);
+  await boss.locator("input[name=date]").fill("2026-01-15");
+  await boss.locator("select[name=trainer]").selectOption({ label: "Tariq Trainer" });
+  await boss.locator(".picker__quick label", { hasText: "Sales" }).click();
+  await boss.getByRole("button", { name: "Schedule session" }).click();
+  await expect(boss.locator(".lms-form__msg")).toContainText("1 participant");
+
+  // The employee sees the training, takes the pre-check, completes the course and takes the post-check.
+  const right = new Map(course.exam.bank.map((q) => [q.question, q.options[q.answer]]));
+  const answerAll = async (page: import("@playwright/test").Page, correct: boolean) => {
+    await expect(page.locator(".assess__qs fieldset").first()).toBeVisible();
+    for (const fs of await page.locator(".assess__qs fieldset").all()) {
+      const q = (await fs.locator("legend").textContent())!.replace(/^Question \d+/, "").trim();
+      const opts = fs.locator(".assess__opt");
+      const texts = (await opts.allTextContents()).map((t) => t.replace(/^[ABCD]\s*/, "").trim());
+      const k = correct ? texts.indexOf(right.get(q)!) : (texts.indexOf(right.get(q)!) + 1) % 4;
+      await opts.nth(k).locator("input").check();
+    }
+  };
+  await emp.goto("/learn");
+  const panel = emp.locator(".mytrain");
+  await expect(panel).toContainText(course.title);
+  await expect(panel).toContainText("Mandatory");
+  await panel.getByRole("link", { name: /Pre-training check/ }).click();
+  await emp.getByRole("button", { name: /Start the pre-training check/ }).click();
+  await answerAll(emp, false);
+  await emp.getByRole("button", { name: /Submit my answers/ }).click();
+  await expect(emp.locator(".assess__score")).toContainText("0%");
+  for (const s of course.sessions) {
+    await emp.request.post(`/api/learn/${course.slug}/${s.id}`, { data: { event: "complete" } });
+    await emp.request.post(`/api/scorm/${course.slug}/${s.id}`, { data: { responses: s.quiz.map((q) => q.answer) } });
+  }
+  await emp.goto(`/learn/${course.slug}/assessment/post`);
+  await emp.getByRole("button", { name: /Start the post-training check/ }).click();
+  await answerAll(emp, true);
+  await emp.getByRole("button", { name: /Submit my answers/ }).click();
+  await expect(emp.locator(".assess__gain")).toContainText("+100 points");
+
+  // The trainer marks attendance on their desk.
+  await trainer.goto("/learn");
+  await trainer.locator(".mytrain").getByRole("link", { name: /Trainer dashboard/ }).click();
+  await expect(trainer).toHaveURL(/\/company\/trainer$/);
+  await expect(trainer.locator(".lmsnav__tab")).toHaveCount(1);
+  await trainer.getByRole("link", { name: /Mark attendance/ }).click();
+  await trainer.getByLabel("Ali Employee: Present").check();
+  await trainer.getByRole("button", { name: "Save attendance" }).click();
+  await trainer.goto("/company");
+  await expect(trainer).toHaveURL(/\/company\/trainer$/); // trainers cannot open the management dashboard
+
+  // The HR Manager signs up after the upload and gets the management dashboard, without company settings.
+  const hr = await (await ctx("10.7.1.4")).newPage();
+  await signUpIndividual(hr, "Huma HR", hrEmail);
+  await hr.goto("/company");
+  await expect(hr.locator(".lmsnav__role")).toHaveText("HR Manager");
+  await expect(hr.locator(".lmsnav__tab", { hasText: "Company & seats" })).toHaveCount(0);
+  await hr.goto("/company/settings");
+  await expect(hr).not.toHaveURL(/settings/);
+
+  // Analytics reflect it all: completion, pre/post gain and attendance.
+  await boss.goto("/company");
+  await expect(boss.locator(".kpi", { hasText: "Completion rate" })).toContainText("100%");
+  await expect(boss.locator(".kpi", { hasText: "Pre → post improvement" })).toContainText("+100");
+  await expect(boss.locator(".kpi", { hasText: "Attendance rate" })).toContainText("100%");
+  await expect(boss.locator(".prepost__row")).toContainText(course.title);
+  await boss.getByRole("button", { name: /Send reminders now/ }).click();
+  await expect(boss.locator(".lms-inline .lms-form__msg")).toBeVisible();
+  for (const kind of ["progress", "compliance", "certificates", "attendance", "assessments", "employees"]) {
+    const res = await boss.request.get(`/company/reports/${kind}`);
+    expect(res.headers()["content-type"]).toContain("spreadsheetml");
+  }
+  expect((await emp.request.get("/company/reports/progress")).status()).toBe(401);
 });

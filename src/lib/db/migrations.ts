@@ -295,4 +295,111 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE users ADD COLUMN study_level TEXT NOT NULL DEFAULT '';
   ALTER TABLE users ADD COLUMN study_program TEXT NOT NULL DEFAULT '';
   `,
+  /* 14: corporate LMS. A company's employee roster (with roles and departments) beside the existing company account,
+        seats, invitations and enrolments; learning paths (onboarding), assignments, live sessions with attendance,
+        and pre/post-training assessments. */ `
+  CREATE TABLE departments (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL REFERENCES companies(id),
+    name TEXT NOT NULL COLLATE NOCASE,
+    created_at TEXT NOT NULL,
+    UNIQUE (company_id, name)
+  );
+
+  CREATE TABLE company_members (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL REFERENCES companies(id),
+    user_id TEXT REFERENCES users(id),
+    email TEXT NOT NULL COLLATE NOCASE,
+    name TEXT NOT NULL,
+    employee_no TEXT NOT NULL DEFAULT '',
+    job_title TEXT NOT NULL DEFAULT '',
+    department_id TEXT REFERENCES departments(id),
+    role TEXT NOT NULL DEFAULT 'employee' CHECK (role IN ('admin', 'hr', 'trainer', 'employee')),
+    is_new_hire INTEGER NOT NULL DEFAULT 0,
+    hire_date TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'left')),
+    created_at TEXT NOT NULL,
+    UNIQUE (company_id, email)
+  );
+  CREATE INDEX company_members_user ON company_members(user_id);
+
+  CREATE TABLE learning_paths (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL REFERENCES companies(id),
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'custom' CHECK (kind IN ('onboarding', 'custom')),
+    auto_new_hires INTEGER NOT NULL DEFAULT 0,
+    due_days INTEGER NOT NULL DEFAULT 30,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE path_courses (
+    path_id TEXT NOT NULL REFERENCES learning_paths(id) ON DELETE CASCADE,
+    course_slug TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    mandatory INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (path_id, course_slug)
+  );
+
+  CREATE TABLE assignments (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL REFERENCES companies(id),
+    member_id TEXT NOT NULL REFERENCES company_members(id),
+    course_slug TEXT NOT NULL,
+    mandatory INTEGER NOT NULL DEFAULT 1,
+    due_date TEXT NOT NULL DEFAULT '',
+    path_id TEXT REFERENCES learning_paths(id) ON DELETE SET NULL,
+    assigned_by TEXT REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    last_reminded_at TEXT,
+    UNIQUE (member_id, course_slug)
+  );
+  CREATE INDEX assignments_company ON assignments(company_id);
+
+  CREATE TABLE training_sessions (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL REFERENCES companies(id),
+    title TEXT NOT NULL,
+    course_slug TEXT NOT NULL DEFAULT '',
+    trainer_member_id TEXT REFERENCES company_members(id),
+    starts_at TEXT NOT NULL,
+    mode TEXT NOT NULL DEFAULT 'onsite' CHECK (mode IN ('onsite', 'virtual', 'hybrid')),
+    location TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE attendance (
+    session_id TEXT NOT NULL REFERENCES training_sessions(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES company_members(id),
+    status TEXT NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'present', 'late', 'absent', 'excused')),
+    marked_at TEXT,
+    PRIMARY KEY (session_id, member_id)
+  );
+
+  CREATE TABLE assessments (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id),
+    course_slug TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('pre', 'post')),
+    question_ids TEXT NOT NULL,
+    answers TEXT NOT NULL DEFAULT '{}',
+    correct INTEGER,
+    total INTEGER NOT NULL,
+    percent INTEGER,
+    created_at TEXT NOT NULL,
+    submitted_at TEXT
+  );
+  CREATE INDEX assessments_user ON assessments(user_id, course_slug, kind);
+
+  -- Every existing company manager becomes the admin on their company's roster, so nothing changes for them.
+  INSERT OR IGNORE INTO company_members (id, company_id, user_id, email, name, job_title, role, created_at)
+    SELECT lower(hex(randomblob(16))), company_id, id, email, name, designation, 'admin', created_at FROM users
+    WHERE company_id IS NOT NULL AND company_role = 'manager';
+  -- Existing employees (members who accepted invitations) join the roster too.
+  INSERT OR IGNORE INTO company_members (id, company_id, user_id, email, name, job_title, role, created_at)
+    SELECT lower(hex(randomblob(16))), company_id, id, email, name, designation, 'employee', created_at FROM users
+    WHERE company_id IS NOT NULL AND company_role = 'member';
+  `,
 ];
