@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { getCourse } from "@/lib/courses/catalog";
+import { certProgram } from "@/lib/certificates/kinds";
 import { certKind } from "@/lib/certificates/kinds";
 import { linkedinAddUrl } from "@/lib/certificates/linkedin";
 import { requireUser } from "@/lib/portal/auth";
@@ -40,13 +41,13 @@ export default async function CertificatesPage() {
             const issued = new Date(c.issued_at);
             const verifyUrl = `${SITE_URL}/verify/${c.code}`;
             const k = certKind(c.kind);
-            const linkedin = linkedinAddUrl(c, course?.title ?? "");
+            const linkedin = linkedinAddUrl(c, course?.title ?? certProgram(c.course_slug)?.title ?? "");
             return (
               <Reveal key={c.id} delay={i * 0.08}>
-                <article className="trophy glass spot" style={{ ["--c" as string]: course?.quest.color ?? "#ffd23f" }}>
+                <article className="trophy glass spot" style={{ ["--c" as string]: course?.quest.color ?? certProgram(c.course_slug)?.color ?? "#ffd23f" }}>
                   <span className="trophy__icon">{k.icon}</span>
                   <div>
-                    <h2>{course?.title}</h2>
+                    <h2>{course?.title ?? certProgram(c.course_slug)?.title}</h2>
                     <p className={`tag ${c.kind === "verified" ? "" : "free-tag"}`}>{k.label}</p>
                     <p className="muted">
                       {issued.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · {k.scoreLabel.toLowerCase()} {c.percent}% · code <strong>{c.code}</strong>
@@ -65,7 +66,7 @@ export default async function CertificatesPage() {
                         </span>
                       </a>
                       <a
-                        href={`https://wa.me/?text=${encodeURIComponent(`I just earned my ${course?.title ?? ""} certification on Learning Impact! 🏆 Verify it here: ${verifyUrl}`)}`}
+                        href={`https://wa.me/?text=${encodeURIComponent(`I just earned my ${course?.title ?? certProgram(c.course_slug)?.title ?? ""} certificate on Learning Impact! 🏆 Verify it here: ${verifyUrl}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="share-btn share-btn--wa"

@@ -25,6 +25,9 @@ export const BADGES: Record<string, { name: string; description: string; icon: s
   connector: { name: "Connector", description: "Three friends joined through your invite link.", icon: "🤝" },
   ambassador: { name: "Ambassador", description: "A friend you invited enrolled in a certification.", icon: "📣" },
   distinction: { name: "Distinction", description: "Scored 90% or more in a final exam.", icon: "🏆" },
+  "daily-7": { name: "Daily Learner", description: "Played Today's Learning Challenge 7 days in a row.", icon: "📅" },
+  "career-compass": { name: "Career Compass", description: "Completed the free Career Assessment.", icon: "🧭" },
+  "challenge-30": { name: "30-Day Finisher", description: "Completed all 30 days of the 30-Day Learning Challenge.", icon: "🏅" },
 };
 
 /** Pakistan time, so streak days roll over at local midnight. */

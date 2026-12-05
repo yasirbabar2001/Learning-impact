@@ -3,13 +3,14 @@ import { certKind } from "@/lib/certificates/kinds";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { getCourse } from "@/lib/courses/catalog";
+import { certProgram } from "@/lib/certificates/kinds";
 import { certificateByCode } from "@/lib/portal/exam";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
   const cert = certificateByCode(decodeURIComponent(code).toUpperCase());
   const course = cert ? getCourse(cert.course_slug) : null;
-  const title = cert && !cert.revoked_at ? `${cert.holder_name} is certified in ${course?.title ?? cert.course_slug}` : "Certificate verification";
+  const title = cert && !cert.revoked_at ? `${cert.holder_name} is certified in ${course?.title ?? certProgram(cert.course_slug)?.title ?? cert.course_slug}` : "Certificate verification";
   return {
     title,
     description: "A verified professional certification earned on Learning Impact through gamified quests and a proctored final exam.",
@@ -37,7 +38,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
               {certKind(cert.kind).verifyLine}
             </p>
             <p className="verify__course" style={{ color: course?.quest.color }}>
-              {course?.title ?? cert.course_slug}
+              {course?.title ?? certProgram(cert.course_slug)?.title ?? cert.course_slug}
             </p>
             <dl className="verify__facts">
               <div>

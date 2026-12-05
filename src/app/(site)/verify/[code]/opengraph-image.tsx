@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getCourse } from "@/lib/courses/catalog";
+import { certProgram } from "@/lib/certificates/kinds";
 import { certificateByCode } from "@/lib/portal/exam";
 
 export const size = { width: 1200, height: 630 };
@@ -13,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   const cert = certificateByCode(decodeURIComponent(code).toUpperCase());
   const valid = cert && !cert.revoked_at;
   const course = cert ? getCourse(cert.course_slug) : null;
-  const color = course?.quest.color ?? "#ffd23f";
+  const color = course?.quest.color ?? certProgram(cert?.course_slug ?? "")?.color ?? "#ffd23f";
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 70, background: "#050507", color: "#f6f6f8", fontFamily: "sans-serif", position: "relative" }}>
@@ -27,7 +28,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
           </div>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>{valid ? cert.holder_name : "Learning Impact"}</div>
           {valid && <div style={{ fontSize: 32, color: "rgba(246,246,248,.7)" }}>has earned the professional certification</div>}
-          {valid && <div style={{ fontSize: 50, fontWeight: 800, color }}>{course?.title ?? cert.course_slug}</div>}
+          {valid && <div style={{ fontSize: 50, fontWeight: 800, color }}>{course?.title ?? certProgram(cert.course_slug)?.title ?? cert.course_slug}</div>}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 26, color: "rgba(246,246,248,.7)" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>

@@ -34,7 +34,7 @@ export type Certificate = {
   issued_at: string;
   revoked_at: string | null;
   /** "verified": passed the final exam. "completion": finished the free Basic level of a Free & Premium course. */
-  kind: "verified" | "completion" | "course";
+  kind: "verified" | "completion" | "course" | "challenge";
 };
 
 function shuffle<T>(items: T[]): T[] {

@@ -14,6 +14,8 @@ import { BADGES, levelFor, LEVELS, recentXp, userBadges, weeklyRank } from "@/li
 import { REFERRAL_XP, refCodeFor, referralStats } from "@/lib/portal/referrals";
 import { SITE_URL } from "@/lib/site";
 import { MyTraining } from "@/components/lms/MyTraining";
+import { challengeState } from "@/lib/engage/challenge";
+import { dailyAnswerOf, dailyStreak } from "@/lib/engage/daily";
 import { syncMemberAssignments } from "@/lib/portal/lms";
 import { courseProgress, enrollmentsOf, progressMap, syncCertificates, trialsOf } from "@/lib/portal/learning";
 
@@ -67,6 +69,9 @@ export default async function Dashboard() {
   const refs = referralStats(user.id);
   const inviteUrl = `${SITE_URL}/r/${refCodeFor(user.id)}`;
   const pkToday = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+  const dailyDone = dailyAnswerOf(user.id);
+  const dStreak = dailyStreak(user.id);
+  const ch = challengeState(user.id);
   const streakAtRisk = user.streak >= 2 && user.last_active_day !== pkToday && quests.some((q) => !q.certified);
 
   return (
@@ -103,6 +108,38 @@ export default async function Dashboard() {
         </Reveal>
       </section>
       <MyTraining user={user} />
+
+      <section className="engage-strip" aria-label="Free daily learning">
+        <Link href="/daily-challenge" className={`engage-chip ${dailyDone ? "is-done" : "is-todo"}`}>
+          <span aria-hidden="true">⚡</span>
+          <span>
+            <b>{dailyDone ? "Today's challenge done" : "Today's Learning Challenge"}</b>
+            <small>{dailyDone ? (dStreak > 1 ? `🔥 ${dStreak}-day streak · new question tomorrow` : "New question tomorrow") : "1 question · up to +20 XP"}</small>
+          </span>
+        </Link>
+        <Link href="/30-day-challenge#today" className="engage-chip">
+          <span aria-hidden="true">🏅</span>
+          <span>
+            <b>{ch ? (ch.run.completed_at ? "30-Day Challenge complete" : `30-Day Challenge · ${ch.count}/30`) : "30-Day Learning Challenge"}</b>
+            <small>{ch ? (ch.run.completed_at ? "Certificate ready" : ch.next ? `Day ${ch.next} is ready` : "Up to date, next day tomorrow") : "Free · certificate on day 30"}</small>
+          </span>
+          {ch && !ch.run.completed_at && <i className="engage-chip__bar" style={{ ["--p" as string]: `${(ch.count / 30) * 100}%` }} />}
+        </Link>
+        <Link href="/career-assessment" className="engage-chip">
+          <span aria-hidden="true">🧭</span>
+          <span>
+            <b>Career Assessment</b>
+            <small>Find your next course</small>
+          </span>
+        </Link>
+        <Link href="/learn/achievements" className="engage-chip">
+          <span aria-hidden="true">↗</span>
+          <span>
+            <b>Share achievements</b>
+            <small>LinkedIn, WhatsApp & more</small>
+          </span>
+        </Link>
+      </section>
 
       {streakAtRisk && (
         <Reveal className="notice glass streak-alert">

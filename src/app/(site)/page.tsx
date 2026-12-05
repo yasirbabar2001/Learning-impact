@@ -9,6 +9,9 @@ import { HomeQuests } from "@/components/portal/HomeQuests";
 import { IconChart, IconGlobe, IconMic, IconShield, IconSpark, IconTarget, IconUsers } from "@/components/Icons";
 import { HeroVisual } from "@/components/home/HeroVisual";
 import { PlatformBento } from "@/components/home/PlatformBento";
+import { EngageCards } from "@/components/engage/EngageCards";
+import { DailyChallenge } from "@/components/engage/DailyChallenge";
+import { dailyAnswerOf, dailyQuestion, publicQuestion } from "@/lib/engage/daily";
 import { Magnetic } from "@/components/Magnetic";
 import { Reveal } from "@/components/Reveal";
 import { Swoosh } from "@/components/Swoosh";
@@ -55,6 +58,10 @@ const FAQ = [
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const [settings, programs, { welcome }, user] = await Promise.all([getSettings(), getPublishedPrograms(), searchParams, currentUser()]);
+
+  const daily = dailyQuestion();
+  const me = user?.email_verified_at ? user : null;
+  const mine = me && daily ? dailyAnswerOf(me.id, daily.day) : null;
 
   return (
     <>
@@ -126,6 +133,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       </section>
 
       <AudiencePaths />
+
+      <section className="section container learnfree" aria-labelledby="learnfree-title">
+        <Reveal className="sec-head">
+          <span className="pill-eyebrow">Learn free, every day</span>
+          <h2 className="h2" id="learnfree-title">
+            Small steps, <span className="rainbow-text">every day.</span>
+          </h2>
+          <p className="sec-head__lead">A daily question, a career assessment, a 30-day challenge and a community to learn with. All free.</p>
+        </Reveal>
+        <div className="learnfree__grid">
+          {daily && (
+            <DailyChallenge
+              q={publicQuestion(daily)}
+              signedIn={Boolean(me)}
+              compact
+              initial={mine ? { ok: true, correct: Boolean(mine.correct), choice: mine.choice, answer: daily.answer, explanation: daily.explanation, signedIn: true, already: true } : null}
+            />
+          )}
+          <EngageCards />
+        </div>
+      </section>
 
       <PlatformBento />
 

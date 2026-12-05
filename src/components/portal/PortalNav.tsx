@@ -33,6 +33,7 @@ export function PortalNav({ user }: { user: NavUser | null }) {
     { href: "/certifications", label: "Catalogue" },
     { href: "/learn/leaderboard", label: "Leaderboard" },
     { href: "/learn/certificates", label: "Certificates" },
+    { href: "/learn/achievements", label: "Achievements" },
     ...(user?.company ? [{ href: user.company.href, label: user.company.label }] : user?.manager ? [{ href: "/company", label: "My team" }] : []),
   ];
   // XP earned on this page is announced by the lesson player ("li:xp") so the header updates instantly,

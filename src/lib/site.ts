@@ -10,6 +10,7 @@ export const TAGLINE = ["Learn Today.", "Lead Tomorrow.", "Transform Forever."] 
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/certifications", label: "Certifications" },
+  { href: "/free-learning", label: "Learn free" },
   { href: "/programs", label: "Programs" },
   { href: "/industries", label: "Industries" },
   { href: "/contact", label: "Contact" },
@@ -32,6 +33,10 @@ export const HIRE_LINK = { href: "/trainers", label: "Hire a Trainer" } as const
 
 /** Extra links shown only in the mobile menu. */
 export const MOBILE_EXTRA_LINKS = [
+  { href: "/daily-challenge", label: "⚡ Today's Learning Challenge" },
+  { href: "/career-assessment", label: "🧭 Free Career Assessment" },
+  { href: "/30-day-challenge", label: "🏅 30-Day Learning Challenge" },
+  { href: "/community", label: "🤝 Learning Community" },
   { href: "/certifications?view=students#quests", label: "🎓 Students (free)" },
   { href: "/certifications?view=free#quests", label: "Free courses" },
   { href: "/certifications?view=skills#quests", label: "Skills quests" },

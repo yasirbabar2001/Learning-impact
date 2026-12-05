@@ -15,6 +15,8 @@ const LINKS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/progress", label: "Learner progress" },
   { href: "/admin/learners", label: "Manage learners" },
+  { href: "/admin/engagement", label: "Engagement" },
+  { href: "/admin/community", label: "Community" },
   { href: "/admin/certifications", label: "Certifications" },
   { href: "/admin/library", label: "Regulatory library" },
   { href: "/admin/programs", label: "Programs" },

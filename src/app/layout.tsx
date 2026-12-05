@@ -12,6 +12,7 @@ import "./portal.css";
 import "./theme.css";
 import "./lms.css";
 import "./home.css";
+import "./engage.css";
 
 const display = Outfit({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });

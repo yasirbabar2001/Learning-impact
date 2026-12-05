@@ -402,4 +402,93 @@ export const MIGRATIONS: string[] = [
     SELECT lower(hex(randomblob(16))), company_id, id, email, name, designation, 'employee', created_at FROM users
     WHERE company_id IS NOT NULL AND company_role = 'member';
   `,
+  /* 15: engagement. Today's Learning Challenge answers, career assessment results, the 30-Day Learning Challenge,
+        the Learning Community (webinars, sessions, announcements, registrations, student ambassadors), opt-in public
+        achievement pages, and first-party engagement events for the admin analytics (no third-party trackers). */ `
+  CREATE TABLE daily_answers (
+    user_id TEXT NOT NULL REFERENCES users(id),
+    day TEXT NOT NULL,
+    question_ref TEXT NOT NULL,
+    choice INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, day)
+  );
+
+  CREATE TABLE career_results (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id),
+    stage TEXT NOT NULL,
+    areas TEXT NOT NULL,
+    courses TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX career_results_user ON career_results(user_id);
+
+  CREATE TABLE challenge_runs (
+    user_id TEXT PRIMARY KEY REFERENCES users(id),
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    certificate_code TEXT
+  );
+  CREATE TABLE challenge_days (
+    user_id TEXT NOT NULL REFERENCES users(id),
+    day INTEGER NOT NULL,
+    choice INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    reflection TEXT NOT NULL DEFAULT '',
+    done_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, day)
+  );
+
+  CREATE TABLE community_items (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('webinar', 'session', 'announcement')),
+    title TEXT NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    starts_at TEXT NOT NULL DEFAULT '',
+    duration_min INTEGER NOT NULL DEFAULT 60,
+    host TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    published INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE community_registrations (
+    item_id TEXT NOT NULL REFERENCES community_items(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (item_id, user_id)
+  );
+  CREATE TABLE ambassadors (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL UNIQUE REFERENCES users(id),
+    institution TEXT NOT NULL,
+    program TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    motivation TEXT NOT NULL,
+    linkedin TEXT NOT NULL DEFAULT '',
+    show_publicly INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'declined')),
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+  );
+
+  CREATE TABLE shares (
+    code TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id),
+    kind TEXT NOT NULL CHECK (kind IN ('badge', 'course', 'challenge', 'streak')),
+    ref TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (user_id, kind, ref)
+  );
+
+  CREATE TABLE engagement_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    ref TEXT NOT NULL DEFAULT '',
+    user_id TEXT,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX engagement_events_kind ON engagement_events(kind, created_at);
+  `,
 ];

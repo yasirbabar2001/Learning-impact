@@ -1217,3 +1217,120 @@ test("corporate LMS: bulk upload, departments, assignment, pre/post checks, atte
   }
   expect((await emp.request.get("/company/reports/progress")).status()).toBe(401);
 });
+
+test("free engagement: daily challenge, career assessment, 30-day challenge with certificate, community and shareable achievements", async ({ page, browser }) => {
+  test.setTimeout(240_000);
+  // Its own address, so the sign-up rate limit shared by the rest of the suite does not apply.
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
+  // Visitors can play today's question and take the career assessment without an account.
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto("/daily-challenge");
+  await guest.locator(".daily__opt").first().click();
+  await expect(guest.locator(".daily__result")).toBeVisible();
+  await expect(guest.locator(".daily__result")).toContainText(/Sign up free to earn XP/);
+  await expect(guest.locator(".daily__opt.is-right")).toHaveCount(1);
+
+  await guest.goto("/career-assessment");
+  await guest.getByText("University student").click();
+  await guest.getByRole("button", { name: "Next" }).click();
+  await guest.getByText("Get an internship or my first job").click();
+  await guest.getByRole("button", { name: "Next" }).click();
+  await guest.getByText("Speaking, writing and presenting").click();
+  await guest.getByText("Computers and office tools").click();
+  await guest.getByRole("button", { name: "Next" }).click();
+  for (const g of await guest.locator(".career__skill").all()) await g.locator(".seg").nth(1).click();
+  await guest.getByRole("button", { name: "Next" }).click();
+  await guest.getByText("1 to 3 hours a week").click();
+  await guest.getByRole("button", { name: /See my results/ }).click();
+  await expect(guest.locator(".career-areas li")).toHaveCount(3);
+  await expect(guest.locator(".career-courses .career-course").first()).toBeVisible();
+  await expect(guest.locator(".career-note")).toContainText("not a guarantee");
+
+  // A learner plays the daily challenge and keeps the result for the day.
+  const email = `engage${Date.now()}@example.com`;
+  await signUpIndividual(page, "Hina Rauf", email);
+  await expect(page.locator(".engage-strip")).toContainText("Today's Learning Challenge");
+  await page.goto("/daily-challenge");
+  await page.locator(".daily__opt").nth(1).click();
+  await expect(page.locator(".daily__xp")).toContainText(/\+(20|5) XP/);
+  await page.reload();
+  await expect(page.locator(".daily__xp")).toContainText("Already played today");
+  await expect(page.locator(".daily-stats")).toContainText("1 played");
+
+  // The 30-Day Learning Challenge: day 1 today; the rest once the days have passed.
+  await page.goto("/30-day-challenge");
+  await page.getByRole("button", { name: /Start my 30-day challenge/ }).click();
+  const doDay = async (n: number) => {
+    await page.goto(`/30-day-challenge?day=${n}`);
+    const card = page.locator(`#day-${n}`);
+    await card.locator(".choice").first().click();
+    await card.getByRole("button", { name: `Complete day ${n}` }).click();
+    await expect(card.locator(".daily__result")).toBeVisible();
+  };
+  await doDay(1);
+  await page.goto("/30-day-challenge?day=2");
+  await expect(page.locator("#day-2")).toHaveCount(0); // day 2 opens tomorrow
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(path.join(process.cwd(), ".next/standalone/.data-e2e/portal.db"));
+  db.prepare("UPDATE challenge_runs SET started_at = ? WHERE user_id = (SELECT id FROM users WHERE email = ?)").run(new Date(Date.now() - 31 * 864e5).toISOString(), email);
+  db.close();
+  for (let n = 2; n <= 30; n++) await doDay(n);
+  await expect(page.locator("#day-30")).toContainText("You finished all 30 days");
+  await page.goto("/learn/certificates");
+  await expect(page.locator(".trophies")).toContainText("30-Day Learning Challenge");
+  const code = (await page.locator(".trophy").filter({ hasText: "30-Day" }).locator("strong").first().textContent())!;
+  const verify = await (await browser.newContext()).newPage();
+  await verify.goto(`/verify/${code}`);
+  await expect(verify.locator(".verify__course")).toContainText("30-Day Learning Challenge");
+  expect((await page.request.get(`/api/certificates/${code}`)).headers()["content-type"]).toContain("application/pdf");
+
+  // Shareable achievements: a public page only after Share, with a shortened name; private again on request.
+  await page.goto("/learn/achievements");
+  const badge = page.locator(".achv-item").filter({ hasText: "30-Day Finisher" });
+  await badge.getByRole("button", { name: /Share/ }).click();
+  const li = badge.locator(".share-net--li");
+  await expect(li).toHaveAttribute("href", /linkedin\.com\/sharing\/share-offsite\/\?url=.*%2Fa%2F/);
+  const shareUrl = decodeURIComponent((await li.getAttribute("href"))!.split("url=")[1]);
+  const pub = await (await browser.newContext()).newPage();
+  await pub.goto(new URL(shareUrl).pathname);
+  await expect(pub.locator(".achv-card")).toContainText("30-Day Finisher badge");
+  await expect(pub.locator(".achv-card")).toContainText("Hina R.");
+  await expect(pub.locator(".achv-card")).not.toContainText(email);
+  await badge.getByRole("button", { name: "Make private" }).click();
+  await expect(badge.locator(".share-net--li")).toHaveCount(0);
+  await pub.goto(new URL(shareUrl).pathname);
+  await expect(pub.locator(".achv-card")).toHaveCount(0);
+
+  // Learning Community: an admin schedules a free webinar; the learner registers and applies as an ambassador.
+  const admin = await adminPage(browser);
+  await admin.goto("/admin/community");
+  const when = new Date(Date.now() + 3 * 864e5 + 5 * 36e5).toISOString().slice(0, 16);
+  await admin.getByLabel("Title").fill("Free webinar: CV clinic");
+  await admin.getByLabel("Date and time (PKT)").fill(when);
+  await admin.getByLabel(/Join link/).fill("https://meet.example.com/cv-clinic");
+  await admin.getByRole("button", { name: "Add to Community" }).click();
+  await expect(admin.locator(".lms-form__msg")).toContainText("Added");
+  await page.goto("/community");
+  const ev = page.locator(".comm-event").filter({ hasText: "CV clinic" });
+  await expect(ev.locator("a", { hasText: "Join link" })).toHaveCount(0);
+  await ev.getByRole("button", { name: "Register free" }).click();
+  await expect(ev).toContainText("You are registered");
+  await expect(ev.locator("a", { hasText: "Join link" })).toHaveAttribute("href", "https://meet.example.com/cv-clinic");
+  await page.getByLabel("School, college or university").fill("University of the Punjab");
+  await page.getByLabel(/Why would you like/).fill("I want to help my classmates learn practical career skills for free.");
+  await page.getByLabel(/show my first name/).check();
+  await page.getByRole("button", { name: /Apply to be an ambassador/ }).click();
+  await expect(page.locator(".form-ok")).toContainText(/Thank you|being reviewed/);
+  await admin.reload();
+  const app = admin.locator(".amb-admin__item").filter({ hasText: email });
+  await app.getByRole("button", { name: "Approve" }).click();
+  await expect(admin.locator(".amb-admin__item").filter({ hasText: email })).toContainText("approved");
+  await page.goto("/community");
+  await expect(page.locator(".comm-amb__list")).toContainText("Hina R.");
+
+  // Engagement analytics reflect what happened.
+  await admin.goto("/admin/engagement");
+  await expect(admin.locator(".kpi", { hasText: "Completed all 30 days" }).locator(".kpi__value")).not.toHaveText("0");
+  await expect(admin.locator(".kpi", { hasText: "Registrations" })).toBeVisible();
+  await expect(admin.locator("body")).toContainText("Where learners share");
+});

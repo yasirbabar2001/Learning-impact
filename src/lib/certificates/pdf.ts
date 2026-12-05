@@ -25,7 +25,7 @@ export type CertificateData = {
   percent: number;
   issuedAt: string;
   /** "completion": the free Certificate of Completion for the Basic level of a Free & Premium course. */
-  kind?: "verified" | "completion" | "course";
+  kind?: "verified" | "completion" | "course" | "challenge";
   /** Number of stages in the course (for the all-stages Certificate of Completion). */
   stages?: number;
 };
@@ -85,14 +85,17 @@ export async function certificatePdf(d: CertificateData): Promise<Uint8Array> {
 
   const completion = d.kind === "completion";
   const allStages = d.kind === "course";
-  centered(page, completion || allStages ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF ACHIEVEMENT", semi, 11, 455, GOLD, 3.2);
+  const challenge = d.kind === "challenge";
+  centered(page, completion || allStages || challenge ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF ACHIEVEMENT", semi, 11, 455, GOLD, 3.2);
   centered(page, "This certifies that", body, 12, 420, GREY);
   const nameSize = fit(bold, d.holder, 40, W - 160);
   centered(page, d.holder, bold, nameSize, 368, NAVY);
   page.drawLine({ start: { x: W / 2 - 170, y: 356 }, end: { x: W / 2 + 170, y: 356 }, thickness: 1, color: accent, opacity: 0.7 });
   centered(
     page,
-    completion
+    challenge
+      ? "has successfully completed all 30 days of the"
+      : completion
       ? "has successfully completed the Basic level of the course"
       : allStages
         ? `has successfully completed all ${d.stages ?? ""} stages of the course`.replace("all  stages", "all stages")
@@ -106,7 +109,9 @@ export async function certificatePdf(d: CertificateData): Promise<Uint8Array> {
   centered(page, d.course, light, courseSize, 288, INK);
   centered(
     page,
-    completion
+    challenge
+      ? `Daily check questions ${d.percent}%  ·  Badge: ${d.badge}`
+      : completion
       ? `Basic stage tests average ${d.percent}%  ·  Learning Impact free course`
       : allStages
         ? `Stage tests average ${d.percent}%  ·  Quest badge: ${d.badge}`
