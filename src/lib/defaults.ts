@@ -1,11 +1,11 @@
 import type { Program, SiteSettings } from "./types";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  heroEyebrow: "Corporate learning, made to matter",
+  heroEyebrow: "Learning & development platform",
   heroTitle: "Training that leaves an",
   heroHighlight: "impact.",
   heroSubtitle:
-    "Book proven programs for your teams or bring in a specialist trainer. Delivered live online worldwide, on-site, or both.",
+    "Corporate training, professional certifications and career skills for organisations, professionals, trainers and students. Online, on-site or both.",
   announcement: "",
   email: "info@learningimpact.pk",
   phone: "",

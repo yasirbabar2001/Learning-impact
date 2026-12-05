@@ -850,7 +850,8 @@ test("free courses: the Basic level is free and earns a Certificate of Completio
   // The home page shows the free courses in its first screen.
   await page.goto("/");
   // The Students section comes first; the free courses banner follows it.
-  await expect(page.locator(".sband")).toBeInViewport();
+  // The audience pathways come first; the free courses banner is in the catalogue section further down.
+  await expect(page.locator(".apath--individuals")).toBeVisible();
   await page.locator(".freeband").scrollIntoViewIfNeeded();
   await expect(page.locator(".freeband")).toBeVisible();
   await expect(page.locator(".freeband")).toContainText("Start free. Get certified.");
@@ -959,8 +960,9 @@ test("students sign up as Student with their degree, and the Students section is
   // Highlighted at the top of the home page.
   await page.goto("/");
   await expect(page.locator(".sribbon")).toHaveCount(0);
-  await expect(page.locator(".sband")).toBeInViewport();
-  await page.locator(".sband").getByRole("link", { name: /Start free as a student/ }).click();
+  await page.locator(".apath--students").scrollIntoViewIfNeeded();
+  await expect(page.locator(".apath--students")).toContainText("100% free");
+  await page.locator(".apath--students").getByRole("link", { name: /student trainings/ }).click();
   await expect(page).toHaveURL(/view=students/);
   await expect(page.locator(".cert-card--student").first()).toContainText("100% Free · Students");
 

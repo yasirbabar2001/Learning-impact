@@ -92,6 +92,22 @@ export const trainerSchema = z
   })
   .superRefine(requireVenue);
 
+/** "Become a trainer": a trainer applying to join the Learning Impact network. */
+export const trainerApplicationSchema = z.object({
+  contactName: required("Your name"),
+  email: z.string().trim().max(160).pipe(z.email("Enter a valid e-mail.")),
+  phone: required("Phone / WhatsApp", 40).regex(/^[+()\d\s-]*$/, "Use digits, spaces, + or - only."),
+  city: required("City", 80),
+  expertise: required("Areas of expertise", 300),
+  experience: required("Years of training experience", 40),
+  industries: text(300),
+  languages: text(120),
+  formats: text(120),
+  linkedin: text(300),
+  interest: text(200),
+  message: required("About you", 3000),
+});
+
 export const enquirySchema = z.object({
   ...contact,
   message: required("Message", 3000),

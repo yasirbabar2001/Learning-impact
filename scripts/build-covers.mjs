@@ -36,5 +36,10 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   writeFileSync(path.join(outDir, `${c.slug}.svg`), svg);
   n++;
 }
+// The home page's four audience pathways use the same illustration style.
+for (const [slug, color] of [["path-organisations", "#1e3a8a"], ["path-individuals", "#0d9488"], ["path-trainers", "#4338ca"], ["path-students", "#0369a1"]]) {
+  writeFileSync(path.join(outDir, `${slug}.svg`), renderToStaticMarkup(createElement(CoverSvg, { slug, color, country: null })));
+  n++;
+}
 rmSync(work, { recursive: true, force: true });
 console.log(`✓ ${n} course pictures drawn to public/cover-art`);

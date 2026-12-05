@@ -36,6 +36,7 @@ export const MOBILE_EXTRA_LINKS = [
   { href: "/certifications?view=free#quests", label: "Free courses" },
   { href: "/certifications?view=skills#quests", label: "Skills quests" },
   { href: "/regulatory", label: "Regulatory quests" },
+  { href: "/trainers/join", label: "Become a trainer" },
   { href: "/about", label: "About" },
   { href: "/book", label: "Book corporate training" },
 ] as const;

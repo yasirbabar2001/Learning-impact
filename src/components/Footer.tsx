@@ -47,6 +47,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <Link prefetch={false} href="/programs">Programs</Link>
           <Link prefetch={false} href="/industries">Industries</Link>
           <Link prefetch={false} href="/trainers">Hire a trainer</Link>
+          <Link prefetch={false} href="/trainers/join">Become a trainer</Link>
           <Link prefetch={false} href="/about">About us</Link>
           <Link prefetch={false} href="/contact">Contact</Link>
           <Link prefetch={false} href="/verify">Verify a certificate</Link>

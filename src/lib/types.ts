@@ -7,12 +7,13 @@ export const FORMAT_LABELS: Record<Format, string> = {
   hybrid: "Hybrid",
 };
 
-export const REQUEST_TYPES = ["program_booking", "trainer_request", "enquiry"] as const;
+export const REQUEST_TYPES = ["program_booking", "trainer_request", "trainer_application", "enquiry"] as const;
 export type RequestType = (typeof REQUEST_TYPES)[number];
 
 export const REQUEST_TYPE_LABELS: Record<RequestType, string> = {
   program_booking: "Program booking",
   trainer_request: "Trainer request",
+  trainer_application: "Trainer application",
   enquiry: "General enquiry",
 };
 

@@ -39,7 +39,11 @@ export type Motif =
   | "internship"
   | "interview"
   | "exam"
-  | "balance";
+  | "balance"
+  | "orgDashboard"
+  | "individual"
+  | "trainer"
+  | "students";
 
 const BY_SLUG: Record<string, Motif> = {
   "advanced-leadership": "leadership",
@@ -71,6 +75,11 @@ const BY_SLUG: Record<string, Motif> = {
   "interview-expert": "interview",
   "exam-topper": "exam",
   "successful-student": "balance",
+  // Home page audience pathways
+  "path-organisations": "orgDashboard",
+  "path-individuals": "individual",
+  "path-trainers": "trainer",
+  "path-students": "students",
   "workplace-english": "communication",
 };
 
@@ -518,6 +527,69 @@ function art(m: Motif, c: string): ReactNode {
           <path d="M190 -32 v14 l10 8" stroke="#0b1b3f" strokeWidth="5" strokeLinecap="round" fill="none" />
         </>
       );
+    case "orgDashboard":
+      return (
+        <>
+          <rect x="-230" y="-180" width="460" height="330" rx="20" fill={W3} stroke={W} strokeWidth="6" />
+          <rect x="-230" y="-180" width="460" height="46" rx="20" fill={c} />
+          <circle cx="-200" cy="-157" r="7" fill={W} />
+          <circle cx="-178" cy="-157" r="7" fill={W2} />
+          {[-110, -60, -10].map((y, i) => (
+            <g key={y}>
+              <circle cx="-190" cy={y} r="14" fill={W} />
+              <rect x="-166" y={y - 8} width="120" height="16" rx="8" fill="rgba(255,255,255,0.22)" />
+              <rect x="-166" y={y - 8} width={[100, 70, 40][i]} height="16" rx="8" fill="#5eead4" />
+            </g>
+          ))}
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={30 + i * 44} y={110 - [60, 100, 80, 140][i]} width="30" height={[60, 100, 80, 140][i]} rx="5" fill={i === 3 ? "#fde047" : W} />
+          ))}
+          <path d="M20 112 H220" stroke={W2} strokeWidth="4" />
+          <circle cx="-120" cy="90" r="40" fill="none" stroke={W2} strokeWidth="14" />
+          <path d="M-120 50 a40 40 0 0 1 38 52" fill="none" stroke="#5eead4" strokeWidth="14" />
+        </>
+      );
+    case "individual":
+      return (
+        <>
+          <rect x="-220" y="-150" width="330" height="230" rx="16" fill={W} />
+          <rect x="-200" y="-130" width="290" height="190" rx="10" fill="none" stroke={c} strokeWidth="4" />
+          <path d="M-150 -80 h190 M-130 -40 h150 M-150 0 h190" stroke="rgba(11,27,63,0.3)" strokeWidth="10" strokeLinecap="round" />
+          <circle cx="60" cy="40" r="30" fill="#fde047" />
+          <path d="M45 66 l-10 50 l25 -14 l25 14 l-10 -50" fill="#f59e0b" />
+          <path d="M140 -120 l14 28 l31 4 l-23 21 l6 31 l-28 -15 l-28 15 l6 -31 l-23 -21 l31 -4 Z" fill="#fde047" stroke={W} strokeWidth="4" strokeLinejoin="round" />
+          <path d="M150 40 l30 -50 l30 30 l40 -70" fill="none" stroke="#5eead4" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case "trainer":
+      return (
+        <>
+          <rect x="-230" y="-170" width="300" height="200" rx="14" fill={W3} stroke={W} strokeWidth="6" />
+          <circle cx="-150" cy="-90" r="34" fill={W} />
+          <path d="M-200 0 a50 55 0 0 1 100 0 Z" fill={c} stroke={W} strokeWidth="4" />
+          <path d="M-70 -120 h110 M-70 -80 h90 M-70 -40 h110" stroke={W2} strokeWidth="10" strokeLinecap="round" />
+          <rect x="110" y="-170" width="140" height="180" rx="14" fill={W} />
+          <circle cx="180" cy="-115" r="28" fill={c} />
+          <path d="M140 -60 h80 M140 -30 h60" stroke="rgba(11,27,63,0.35)" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="215" cy="-160" r="18" fill="#22c55e" />
+          <path d="M206 -160 l6 6 l12 -12" stroke={W} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <path d="M-60 120 a30 30 0 0 1 60 0 M10 120 a30 30 0 0 1 60 0" fill="#fde047" />
+          <path d="M-35 92 l35 -20 l35 20" stroke={W} strokeWidth="8" fill="none" strokeLinecap="round" />
+        </>
+      );
+    case "students":
+      return (
+        <>
+          <path d="M-200 -60 L0 -150 L200 -60 L0 30 Z" fill={c} stroke={W} strokeWidth="6" strokeLinejoin="round" />
+          <path d="M-120 -20 V70 a120 50 0 0 0 240 0 V-20" fill={W3} stroke={W} strokeWidth="6" />
+          <path d="M200 -60 V60" stroke="#fde047" strokeWidth="8" />
+          <circle cx="200" cy="70" r="14" fill="#fde047" />
+          <rect x="-250" y="110" width="150" height="40" rx="6" fill={W} />
+          <rect x="-240" y="70" width="130" height="40" rx="6" fill="#5eead4" />
+          <rect x="-250" y="30" width="150" height="40" rx="6" fill={W2} />
+          <path d="M150 150 L240 -20 L268 -6 L178 164 Z" fill="#fde047" stroke={W} strokeWidth="4" />
+        </>
+      );
     case "privacy":
       return (
         <>
@@ -560,6 +632,10 @@ const LAYOUT: Record<Motif, Layout> = {
   interview: "board",
   exam: "desk",
   balance: "board",
+  orgDashboard: "board",
+  individual: "desk",
+  trainer: "board",
+  students: "desk",
   office: "desk",
   fx: "desk",
   procurement: "desk",

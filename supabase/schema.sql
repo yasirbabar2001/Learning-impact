@@ -24,7 +24,7 @@ create table if not exists public.programs (
 create table if not exists public.requests (
   id              uuid primary key default gen_random_uuid(),
   reference       text not null unique,
-  type            text not null check (type in ('program_booking', 'trainer_request', 'enquiry')),
+  type            text not null check (type in ('program_booking', 'trainer_request', 'trainer_application', 'enquiry')),
   status          text not null default 'new' check (status in ('new', 'contacted', 'proposal', 'confirmed', 'closed')),
   company         text not null,
   contact_name    text not null,

@@ -135,3 +135,58 @@ html { background: var(--bg); }
 .cert-ready > div:nth-child(2) { flex: 1; min-width: 240px; }
 .cert-ready p { margin: 4px 0 0; }
 .li-step { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Home: hero calls to action and proof points ---------- */
+.hero__ctas--home { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+.btn--lg { padding: 16px 28px; font-size: 16.5px; }
+.hero__stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+.hero__stats span { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 15px; }
+.hero__stats b { font-family: var(--font-display), sans-serif; font-size: 30px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+
+/* ---------- Home: four audience pathways ---------- */
+.apaths { padding-block: clamp(20px, 4vw, 48px) clamp(36px, 5vw, 64px); }
+.apaths__head { text-align: center; margin-bottom: 28px; }
+.apaths__head .eyebrow { justify-content: center; }
+.apaths__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.apath > article { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 26px; background: #fff; border: 1px solid var(--line); box-shadow: 0 18px 44px -24px rgba(11, 27, 63, 0.35); transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s; }
+.apath > article:hover { transform: translateY(-4px); box-shadow: 0 28px 60px -26px rgba(11, 27, 63, 0.45); border-color: color-mix(in srgb, var(--a) 45%, transparent); }
+.apath__media { position: relative; aspect-ratio: 1200 / 520; overflow: hidden; background: var(--a); }
+.apath__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease); }
+.apath > article:hover .apath__media img { transform: scale(1.04); }
+.apath__tag { position: absolute; left: 16px; top: 16px; display: inline-flex; gap: 8px; align-items: center; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.95); color: var(--a); font-weight: 800; font-size: 13.5px; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }
+.apath__badge { position: absolute; right: 16px; top: 16px; padding: 6px 12px; border-radius: 999px; background: #fde047; color: #0b1b3f; font-weight: 900; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.apath__body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 24px 26px 26px; border-top: 4px solid var(--a); }
+.apath__body h3 { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); }
+.apath__hl { color: var(--a); }
+.apath__pitch { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+.apath__points { list-style: none; margin: 2px 0 4px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.apath__points li { position: relative; padding-left: 26px; font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.apath__points li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: var(--a); }
+.apath__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: auto; padding-top: 8px; }
+.apath__cta { background: var(--a) !important; color: #fff !important; box-shadow: 0 12px 28px -14px var(--a) !important; }
+.apath__alt { font-weight: 700; font-size: 14.5px; color: var(--a); }
+.apath__alt:hover { text-decoration: underline; text-underline-offset: 3px; }
+.apath--students .apath__cta { background: #fde047 !important; color: #0b1b3f !important; }
+@media (max-width: 900px) {
+  .apaths__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .apath__points { grid-template-columns: 1fr; }
+  .apath__body { padding: 20px 18px 22px; }
+  .hero__stats { gap: 8px 22px; }
+  .hero__stats b { font-size: 24px; }
+  .btn--lg { width: 100%; justify-content: center; }
+}
+
+/* Home: catalogue section (free courses banner + the three catalogue paths) */
+.explore .freeband { margin-top: 22px; }
+.apaths__head .h2 { max-width: 900px; margin-inline: auto; text-align: center; }
+
+/* Become a trainer */
+.trainer-perks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.trainer-perk { padding: 22px; border-radius: 22px; }
+.trainer-perk__icon { font-size: 30px; }
+.trainer-perk h3 { margin: 10px 0 6px; font-size: 18px; }
+.trainer-perk p { margin: 0; font-size: 14.5px; }
+@media (max-width: 960px) { .trainer-perks { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .trainer-perks { grid-template-columns: 1fr; } }

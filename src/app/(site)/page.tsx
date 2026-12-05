@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/Faq";
+import { AudiencePaths } from "@/components/home/AudiencePaths";
 import { FreeBanner } from "@/components/home/FreeBanner";
-import { StudentBanner } from "@/components/students/StudentBanner";
 import { AppBand } from "@/components/app/AppBand";
 import { HomePaths } from "@/components/home/HomePaths";
 import { HomeQuests } from "@/components/portal/HomeQuests";
@@ -13,6 +13,15 @@ import { Swoosh } from "@/components/Swoosh";
 import { SplitWords } from "@/components/Text";
 import { getPublishedPrograms, getSettings } from "@/lib/data";
 import { INDUSTRIES } from "@/lib/industries";
+import { catalog, freeCatalog, regulatoryCatalog, studentCatalog } from "@/lib/courses/catalog";
+
+/** Hero proof points, counted from what is actually published. */
+const STATS = () => [
+  { value: String(catalog().filter((c) => c.course).length + regulatoryCatalog().filter((c) => c.available).length), label: "certifications" },
+  { value: String(freeCatalog().filter((c) => c.available).length + studentCatalog().filter((c) => c.available).length), label: "free courses" },
+  { value: String(INDUSTRIES.length), label: "industries served" },
+  { value: "QR", label: "verified certificates" },
+];
 import { currentUser } from "@/lib/portal/auth";
 
 const TOPICS = [
@@ -93,15 +102,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <Reveal delay={0.45} className="hero__sub">
           <p>{settings.heroSubtitle}</p>
         </Reveal>
-        <StudentBanner />
-        <FreeBanner />
-        <HomePaths programs={programs} />
-        <Reveal delay={0.9} className="hero__trust">
-          <span>✓ Stage 1 of every quest is free</span>
-          <span>✓ Certificates any employer can verify</span>
-          <span>✓ Training shaped for {INDUSTRIES.length} industries</span>
+        <Reveal delay={0.55} className="hero__ctas hero__ctas--home">
+          <Link href="/register" className="btn btn--primary btn--lg">
+            <span className="btn__label">Start learning free</span>
+            <span className="btn__arrow">→</span>
+          </Link>
+          <Link href="/book" className="btn btn--ghost btn--lg">
+            <span className="btn__label">Get a proposal for my team</span>
+            <span className="btn__arrow">→</span>
+          </Link>
+        </Reveal>
+        <Reveal delay={0.7} className="hero__stats">
+          {STATS().map((x) => (
+            <span key={x.label}>
+              <b>{x.value}</b>
+              {x.label}
+            </span>
+          ))}
         </Reveal>
       </section>
+
+      <AudiencePaths />
 
       <section className="marquee" aria-label="Training topics">
         {[0, 1].map((row) => (
@@ -148,6 +169,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
               Explore certifications
             </Magnetic>
           </div>
+        </Reveal>
+      </section>
+
+      <section className="section container explore" aria-labelledby="explore-title">
+        <Reveal>
+          <p className="eyebrow">
+            <span className="eyebrow__dot" /> Explore the catalogue
+          </p>
+          <h2 className="h2" id="explore-title">
+            Certifications, compliance <span className="rainbow-text">and corporate programs.</span>
+          </h2>
+        </Reveal>
+        <FreeBanner />
+        <HomePaths programs={programs} />
+        <Reveal className="hero__trust">
+          <span>✓ Stage 1 of every quest is free</span>
+          <span>✓ Certificates any employer can verify</span>
+          <span>✓ Training shaped for {INDUSTRIES.length} industries</span>
         </Reveal>
       </section>
 

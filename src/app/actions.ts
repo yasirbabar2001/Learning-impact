@@ -5,7 +5,7 @@ import { notifyNewRequest } from "@/lib/notify";
 import { rateLimited } from "@/lib/rate-limit";
 import { store } from "@/lib/store";
 import type { NewRequest } from "@/lib/types";
-import { bookingSchema, enquirySchema, fieldErrors, trainerSchema, type FieldErrors } from "@/lib/validation";
+import { bookingSchema, enquirySchema, fieldErrors, trainerApplicationSchema, trainerSchema, type FieldErrors } from "@/lib/validation";
 
 export type FormState = { ok: boolean; reference?: string; errors?: FieldErrors; message?: string };
 
@@ -60,7 +60,14 @@ function buildDetails(d: DetailSource, first: Record<string, string> = {}): Reco
 
 async function save(input: NewRequest): Promise<FormState> {
   try {
-    const created = await store.createRequest(input);
+    let created;
+    try {
+      created = await store.createRequest(input);
+    } catch (err) {
+      // A database created before trainer applications existed may only accept the older types: keep the lead as an enquiry.
+      if (input.type !== "trainer_application") throw err;
+      created = await store.createRequest({ ...input, type: "enquiry" });
+    }
     await notifyNewRequest(created);
     revalidatePath("/admin", "layout");
     return { ok: true, reference: created.reference };
@@ -139,5 +146,39 @@ export async function submitEnquiry(_: FormState, fd: FormData): Promise<FormSta
     programTitle: null,
     message: d.message,
     details: buildDetails(d),
+  });
+}
+
+/** "Become a trainer": a trainer applies to join the network. Shown to admins in Requests as a Trainer application. */
+export async function submitTrainerApplication(_: FormState, fd: FormData): Promise<FormState> {
+  const blocked = await guard(fd);
+  if (blocked) return blocked;
+  const parsed = trainerApplicationSchema.safeParse(read(fd));
+  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  const d = parsed.data;
+  const rows: [string, string][] = [
+    ["Application", "Become a trainer"],
+    ["Expertise", d.expertise],
+    ["Training experience", d.experience],
+    ["Industries", d.industries],
+    ["Languages", d.languages],
+    ["Delivery formats", d.formats],
+    ["Interested in", d.interest],
+    ["LinkedIn / profile", d.linkedin],
+  ];
+  return save({
+    type: "trainer_application",
+    company: "Trainer application",
+    contactName: d.contactName,
+    email: d.email,
+    phone: d.phone,
+    city: d.city,
+    participants: null,
+    format: null,
+    preferredDate: null,
+    programSlug: null,
+    programTitle: null,
+    message: d.message,
+    details: Object.fromEntries(rows.filter(([, v]) => v)),
   });
 }

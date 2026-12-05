@@ -116,6 +116,7 @@ test("a company books training from its industry and the admin sees the industry
 
 test("the home page opens with three paths and a Hire a Trainer button in the header", async ({ page }) => {
   await page.goto("/");
+  await page.locator(".explore").scrollIntoViewIfNeeded();
   await expect(page.locator(".path3--skills")).toContainText("Skills certification quests");
   await expect(page.locator(".path3--regulatory")).toContainText("Regulatory compliance quests");
   await expect(page.locator(".path3--corporate")).toContainText("Corporate training & trainers");
@@ -191,4 +192,47 @@ test("an Install the app card shows at the top right and stays closed once dismi
   await card.getByRole("button", { name: "Close" }).click();
   await expect(card).toBeHidden();
   expect(Number(await page.evaluate(() => localStorage.getItem("li-app-prompt-dismissed")))).toBeGreaterThan(0);
+});
+
+test("the home page offers four audience pathways, and trainers can apply to join", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero").getByRole("link", { name: /Start learning free/ })).toBeVisible();
+  const paths = page.locator(".apath");
+  await expect(paths).toHaveCount(4);
+  const expect4: [string, RegExp, RegExp][] = [
+    ["organisations", /For organisations/i, /Get a proposal for my team/],
+    ["individuals", /For individuals/i, /Start a free course/],
+    ["trainers", /For trainers/i, /Become a trainer/],
+    ["students", /For students/i, /Join free as a student/],
+  ];
+  for (const [id, tag, cta] of expect4) {
+    const card = page.locator(`.apath--${id}`);
+    await expect(card).toContainText(tag);
+    await expect(card.locator("img")).toHaveCount(1);
+    await expect(card.getByRole("link", { name: cta })).toBeVisible();
+  }
+
+  // Trainer registration lands in the admin requests as a Trainer application.
+  await page.locator(".apath--trainers").getByRole("link", { name: /Become a trainer/ }).click();
+  await expect(page).toHaveURL(/\/trainers\/join$/);
+  await page.getByLabel(/Areas of expertise/).fill("Leadership and negotiation");
+  await page.locator("label.choice", { hasText: "5–10 years" }).click();
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.locator("label.choice", { hasText: "Live online" }).click();
+  await page.getByRole("button", { name: /Continue/ }).click();
+  const email = `trainer${Date.now()}@example.com`;
+  await page.getByLabel(/Full name/).fill("Ahmed Trainer");
+  await page.getByLabel(/^E-mail/).fill(email);
+  await page.getByLabel(/Phone \/ WhatsApp/).fill("+92 300 1112223");
+  await page.getByLabel(/^City/).fill("Lahore");
+  await page.getByLabel(/A short introduction/).fill("Fifteen years training banking and telecom teams in leadership and negotiation.");
+  await page.getByRole("button", { name: /Submit my application/ }).click();
+  await expect(page.getByText("Application received")).toBeVisible();
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Password").fill("e2e-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/requests");
+  await expect(page.locator("button.req", { hasText: "Ahmed Trainer" })).toContainText("Trainer application");
 });
