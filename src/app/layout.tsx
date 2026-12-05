@@ -11,6 +11,7 @@ import "./globals.css";
 import "./portal.css";
 import "./theme.css";
 import "./lms.css";
+import "./home.css";
 
 const display = Outfit({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });

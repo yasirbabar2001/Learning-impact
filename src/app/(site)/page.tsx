@@ -6,7 +6,9 @@ import { FreeBanner } from "@/components/home/FreeBanner";
 import { AppBand } from "@/components/app/AppBand";
 import { HomePaths } from "@/components/home/HomePaths";
 import { HomeQuests } from "@/components/portal/HomeQuests";
-import { IconBuilding, IconChart, IconGlobe, IconHybrid, IconMic, IconScreen, IconShield, IconSpark, IconTarget, IconUsers } from "@/components/Icons";
+import { IconChart, IconGlobe, IconMic, IconShield, IconSpark, IconTarget, IconUsers } from "@/components/Icons";
+import { HeroVisual } from "@/components/home/HeroVisual";
+import { PlatformBento } from "@/components/home/PlatformBento";
 import { Magnetic } from "@/components/Magnetic";
 import { Reveal } from "@/components/Reveal";
 import { Swoosh } from "@/components/Swoosh";
@@ -23,21 +25,6 @@ const STATS = () => [
   { value: "QR", label: "verified certificates" },
 ];
 import { currentUser } from "@/lib/portal/auth";
-
-const TOPICS = [
-  "Leadership",
-  "Communication",
-  "Sales",
-  "Customer Experience",
-  "AI at Work",
-  "Data Literacy",
-  "Excel",
-  "Project Management",
-  "Finance for Managers",
-  "Wellbeing",
-  "Presentation Skills",
-  "Train the Trainer",
-];
 
 const STEPS = [
   { n: "01", title: "Tell us the need", text: "Book a program or describe the trainer you need. It takes about two minutes." },
@@ -85,56 +72,81 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           </div>
         </div>
       )}
-      <section className="hero hero--paths container">
-        <p className="eyebrow">
-          <span className="eyebrow__dot" />
-          {settings.heroEyebrow}
-        </p>
-        <h1 className="display display--home">
-          <SplitWords text={settings.heroTitle} delay={0.35} />
-          {settings.heroHighlight && (
-            <span className="display__highlight">
-              <SplitWords text={settings.heroHighlight} className="rainbow-text" delay={0.35 + settings.heroTitle.split(" ").length * 0.07} />
-              <Swoosh />
-            </span>
-          )}
-        </h1>
-        <Reveal delay={0.45} className="hero__sub">
-          <p>{settings.heroSubtitle}</p>
+      <section className="hero hero--saas container">
+        <div className="hero__copy">
+          <Reveal className="hero__badges">
+            <Link href="/register?type=company" className="pill-new">
+              <b>New</b> Corporate LMS for HR teams <span aria-hidden="true">→</span>
+            </Link>
+          </Reveal>
+          <p className="eyebrow">
+            <span className="eyebrow__dot" />
+            {settings.heroEyebrow}
+          </p>
+          <h1 className="display display--home">
+            <SplitWords text={settings.heroTitle} delay={0.35} />
+            {settings.heroHighlight && (
+              <span className="display__highlight">
+                <SplitWords text={settings.heroHighlight} className="rainbow-text" delay={0.35 + settings.heroTitle.split(" ").length * 0.07} />
+                <Swoosh />
+              </span>
+            )}
+          </h1>
+          <Reveal delay={0.45} className="hero__sub">
+            <p>{settings.heroSubtitle}</p>
+          </Reveal>
+          <Reveal delay={0.55} className="hero__ctas hero__ctas--home">
+            <Link href="/register" className="btn btn--primary btn--lg">
+              <span className="btn__label">Start learning free</span>
+              <span className="btn__arrow">→</span>
+            </Link>
+            <Link href="/book" className="btn btn--ghost btn--lg">
+              <span className="btn__label">Get a proposal for my team</span>
+              <span className="btn__arrow">→</span>
+            </Link>
+          </Reveal>
+          <Reveal delay={0.65} className="hero__ticks">
+            <span>✓ Free courses, no card needed</span>
+            <span>✓ QR-verified certificates</span>
+            <span>✓ English & Urdu</span>
+          </Reveal>
+        </div>
+        <Reveal delay={0.3} className="hero__visual">
+          <HeroVisual />
         </Reveal>
-        <Reveal delay={0.55} className="hero__ctas hero__ctas--home">
-          <Link href="/register" className="btn btn--primary btn--lg">
-            <span className="btn__label">Start learning free</span>
-            <span className="btn__arrow">→</span>
-          </Link>
-          <Link href="/book" className="btn btn--ghost btn--lg">
-            <span className="btn__label">Get a proposal for my team</span>
-            <span className="btn__arrow">→</span>
-          </Link>
-        </Reveal>
-        <Reveal delay={0.7} className="hero__stats">
-          {STATS().map((x) => (
-            <span key={x.label}>
-              <b>{x.value}</b>
-              {x.label}
-            </span>
-          ))}
-        </Reveal>
+      </section>
+
+      <section className="container statband" aria-label="Learning Impact at a glance">
+        {STATS().map((x) => (
+          <span key={x.label} className="statband__item">
+            <b>{x.value}</b>
+            {x.label}
+          </span>
+        ))}
       </section>
 
       <AudiencePaths />
 
-      <section className="marquee" aria-label="Training topics">
-        {[0, 1].map((row) => (
-          <div key={row} className={`marquee__track ${row ? "marquee__track--reverse" : ""}`}>
-            {[...TOPICS, ...TOPICS].map((t, i) => (
-              <span key={`${t}-${i}`} className={i % 3 === row ? "marquee__item marquee__item--outline" : "marquee__item"}>
-                {t}
-                <i aria-hidden="true">✦</i>
-              </span>
-            ))}
-          </div>
-        ))}
+      <PlatformBento />
+
+      <HomeQuests />
+
+      <section className="section container explore" aria-labelledby="explore-title">
+        <Reveal>
+          <p className="eyebrow">
+            <span className="eyebrow__dot" /> Explore the catalogue
+          </p>
+          <h2 className="h2" id="explore-title">
+            Certifications, compliance <span className="rainbow-text">and corporate programs.</span>
+          </h2>
+        </Reveal>
+        <FreeBanner />
+        <HomePaths programs={programs} />
+        <Reveal className="hero__trust">
+          <span>✓ Stage 1 of every quest is free</span>
+          <span>✓ Certificates any employer can verify</span>
+          <span>✓ Training shaped for {INDUSTRIES.length} industries</span>
+        </Reveal>
       </section>
 
       <section className="section container inspire" aria-labelledby="inspire-title">
@@ -171,26 +183,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           </div>
         </Reveal>
       </section>
-
-      <section className="section container explore" aria-labelledby="explore-title">
-        <Reveal>
-          <p className="eyebrow">
-            <span className="eyebrow__dot" /> Explore the catalogue
-          </p>
-          <h2 className="h2" id="explore-title">
-            Certifications, compliance <span className="rainbow-text">and corporate programs.</span>
-          </h2>
-        </Reveal>
-        <FreeBanner />
-        <HomePaths programs={programs} />
-        <Reveal className="hero__trust">
-          <span>✓ Stage 1 of every quest is free</span>
-          <span>✓ Certificates any employer can verify</span>
-          <span>✓ Training shaped for {INDUSTRIES.length} industries</span>
-        </Reveal>
-      </section>
-
-      <HomeQuests />
 
       <section className="section container" aria-labelledby="hire-title">
         <Reveal className="hire-band">
@@ -241,28 +233,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
             </Reveal>
           ))}
         </ol>
-      </section>
-
-      <section className="section container">
-        <Reveal>
-          <p className="eyebrow">Delivery formats</p>
-          <h2 className="h2">Wherever your people are.</h2>
-        </Reveal>
-        <div className="formats">
-          {[
-            { icon: <IconBuilding size={30} />, title: "On-site", text: "Immersive in-person sessions at your office or a venue we arrange, in Pakistan or abroad on request." },
-            { icon: <IconScreen size={30} />, title: "Live virtual", text: "Interactive online classrooms with breakouts, polls and real practice, never a passive webinar." },
-            { icon: <IconHybrid size={30} />, title: "Hybrid", text: "A room and remote colleagues learning together, facilitated so nobody is a second-class participant." },
-          ].map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.1}>
-              <div className="format-card spot">
-                <span className="format-card__icon">{f.icon}</span>
-                <h3>{f.title}</h3>
-                <p className="muted">{f.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       <section className="section container">
